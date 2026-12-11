@@ -449,14 +449,10 @@ export function createApp(db, cfg) {
   app.get('/sop', (req, res) => {
     const copyBtn = (i) => `<button type="button" class="secondary small copy" data-copy="c${i}">Kopiraj</button>`;
     const body = `<h1>Outreach SOP</h1>
-      <p class="muted">Pravila i A/B test prvog mejla.</p>
+      <p class="muted">A/B test prvog mejla: naslovi i tekstovi za verziju A i B.</p>
       <div class="card"><div class="row"><div class="grow"><b>Napravi sekvencu iz SOP-a</b>
         <div class="small muted">Prvi email kao A/B test (verzija A i verzija B ispod). Follow-up korake dodaješ u sekvenci. Sekvenca je draft dok je ne pokreneš.</div></div>
         <form method="post" action="/sop/sequence" class="row"><button>Napravi</button></form></div></div>
-      <h2>Email template</h2>
-      <div class="card"><div class="row"><span class="grow small muted">Kostur svakog emaila, najviše 90 reči.</span>${copyBtn('s')}</div>
-        <pre class="snippet" id="cs">${h(SOP.skeleton)}</pre>
-        <ol>${SOP.rules.map((r) => `<li>${h(r)}</li>`).join('')}</ol></div>
       <h2>Naslovi: A/B test</h2>
       <div class="card"><p class="small muted" style="margin-top:0">${h(SOP.subjectsIntro)}</p>
         <table><tr><th>Verzija</th><th>Naslov</th><th>Ugao</th></tr>
