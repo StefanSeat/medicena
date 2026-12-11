@@ -142,3 +142,21 @@ test('send, open, click, reply, auto-reply, bounce, unsubscribe', async () => {
   const due = nextDue(db);
   assert.equal(due.contact_id, ids[1]);
 });
+
+test('A/B subject split and company_za', async () => {
+  const db = openDb(':memory:');
+  const cid = db.prepare(`INSERT INTO campaigns (name, status, created_at) VALUES ('AB', 'active', ?)`).run(nowIso()).lastInsertRowid;
+  db.prepare('INSERT INTO steps (campaign_id, position, delay_days, subject, subject_b, body) VALUES (?,?,?,?,?,?)')
+    .run(cid, 1, 0, 'Profil za {{company_za}} na Medicena.rs', 'Više pregleda za {{company_za}}', 'Dobar dan {{first_name}}');
+  const ins = db.prepare(`INSERT INTO contacts (email, first_name, company, custom, created_at) VALUES (?,?,?,?,?)`);
+  const ids = [];
+  for (let i = 0; i < 10; i++) ids.push(ins.run(`p${i}@x.test`, 'P', 'Poliklinika Zdravlje', i === 0 ? '{"company_za":"Polikliniku Zdravlje"}' : '{}', nowIso()).lastInsertRowid);
+  enrollContacts(db, cid, ids);
+  let e;
+  while ((e = nextDue(db))) await sendStep(db, cfg, e);
+  const rows = db.prepare('SELECT variant, COUNT(*) n FROM messages GROUP BY variant ORDER BY variant').all();
+  assert.deepEqual(rows.map((r) => [r.variant, r.n]), [['A', 5], ['B', 5]]);
+  const subjects = db.prepare('SELECT subject FROM messages ORDER BY id').all().map((r) => r.subject);
+  assert.ok(subjects.includes('Više pregleda za Polikliniku Zdravlje') || subjects.includes('Profil za Polikliniku Zdravlje na Medicena.rs'));
+  assert.ok(subjects.some((s) => s.endsWith('za Poliklinika Zdravlje') || s.includes('za Poliklinika Zdravlje na')));
+});

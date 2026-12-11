@@ -22,6 +22,8 @@ export function contactVars(contact, extra = {}) {
   const vars = { ...custom };
   for (const k of ['email', 'first_name', 'last_name', 'company', 'title', 'phone', 'linkedin']) vars[k] = contact[k] ?? '';
   vars.full_name = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
+  // Clinic name as it reads after "za" (Poliklinika -> Polikliniku). Falls back to the plain name.
+  if (!String(vars.company_za ?? '').trim()) vars.company_za = vars.company;
   return { ...vars, ...extra };
 }
 

@@ -3,13 +3,13 @@ export const SOP = {
   rules: [
     'Obraćanje je formalno: Vi i Vaš, velikim slovom.',
     'Pozdrav je uvek "Dobar dan {{first_name}},". Tako nema greške u rodu. Za pravilan vokativ (Petre, Ivane) dodaj kolonu ime_vokativ u CSV i piši {{ime_vokativ|}}.',
-    '{{company}} i {{city}} piši samo tamo gde stoje u nominativu (kao subjekat ili posle dvotačke), jer se ne menjaju po padežima. Primer: "Da li {{company}} ima ažuran cenovnik?" a ne "cene za {{company}}".',
+    '{{company}} i {{city}} se ne menjaju po padežima. U tekstu ih piši u nominativu ("Da li {{company}} ima ažuran cenovnik?"). Posle "za" piši {{company_za}}: ako naziv počinje rečju koja se menja (Poliklinika → Polikliniku), dodaj kolonu company_za u CSV sa tim oblikom. Ako je kolona prazna, koristi se običan naziv.',
     'Uvek stavi rezervu ako polje može biti prazno: {{first_name|}}, {{city|Vašem gradu}}.',
     'Bez slika i priloga. Najviše jedan link, i to tek u drugom ili trećem emailu.',
     'Pre pokretanja: Preview za 3 različita kontakta, pa Send test to me.',
     'Brojevi koje smeš da navodiš (sa sajta): 452 ustanove, 98 gradova, 31.000+ cena, cene se proveravaju svakodnevno. Ništa drugo ne obećavaj dok ne bude potvrđeno.',
   ],
-  skeleton: `Naslov: jedan od 3 naslova ispod
+  skeleton: `Naslov: verzija A ili B ispod
 
 Dobar dan {{first_name}},
 
@@ -17,10 +17,10 @@ Prva rečenica: zašto pišete baš njima (vrsta ustanove, usluga, grad).
 Druga rečenica: problem ili prilika koju vide pacijenti.
 Treća rečenica: šta Medicena radi, sa jednim brojem.
 Poslednja rečenica: jedno pitanje na koje se odgovara sa da ili ne.`,
+  subjectsIntro: 'Oba naslova idu u istu sekvencu: alat sam deli kontakte pola-pola i pokazuje open i reply rate za svaku verziju. Pobednika biraj po reply rate-u, tek kad svaka verzija ima bar 50 poslatih mejlova.',
   subjects: [
-    ['{{company}} na Mediceni', 'Opcija 1, 3 ili 4', 'Naziv njihove ustanove privlači pažnju, a ime Medicena odmah kaže o čemu se radi'],
-    ['Da li su ove cene tačne?', 'Opcija 2', 'Pitanje budi radoznalost i poziva na odgovor'],
-    ['Kratko pitanje, {{first_name}}', 'Bilo koja opcija', 'Lično i neutralno, ne zvuči kao prodaja'],
+    ['A', 'Profil za {{company_za}} na Medicena.rs – objedinjeno mesto medicinskih usluga', 'Vidljivost: ustanova dobija profil na mestu gde pacijenti traže usluge'],
+    ['B', 'Više zakazanih pregleda za {{company_za}} preko platforme Medicena.rs', 'Korist: više pregleda za ustanovu'],
   ],
   options: [
     ['Pacijenti već porede cene', 'Prvi email', `Dobar dan {{first_name}},
@@ -30,7 +30,7 @@ pacijenti danas pre zakazivanja porede cene. Na Mediceni to rade za više od 31.
 Želim da i Vaša ustanova bude prikazana sa tačnim cenama, kako bi Vas našli pacijenti koji traže Vaše usluge.
 
 Da li ste Vi zaduženi za cenovnik ili da se obratim nekom drugom?`],
-    ['Tačnost cena', 'Prvi email, uz naslov 2', `Dobar dan {{first_name}},
+    ['Tačnost cena', 'Prvi email', `Dobar dan {{first_name}},
 
 na Mediceni pacijenti upoređuju cene analiza i pregleda, a cene proveravamo svakodnevno.
 

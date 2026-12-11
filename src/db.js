@@ -96,7 +96,14 @@ export function openDb(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+function migrate(db) {
+  const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
+  if (!has('steps', 'subject_b')) db.exec(`ALTER TABLE steps ADD COLUMN subject_b TEXT NOT NULL DEFAULT ''`); // A/B test subject
+  if (!has('messages', 'variant')) db.exec(`ALTER TABLE messages ADD COLUMN variant TEXT`); // 'A' | 'B' when the step has an A/B subject
 }
 
 export const nowIso = () => new Date().toISOString();

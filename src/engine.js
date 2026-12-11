@@ -69,8 +69,10 @@ export async function sendStep(db, cfg, enrollment) {
   const prior = db.prepare(`SELECT subject, message_id FROM messages
     WHERE enrollment_id = ? AND sent_at IS NOT NULL AND message_id IS NOT NULL ORDER BY sent_at`).all(e.id);
   const token = newToken();
+  // A/B subject test: alternate by enrollment so each version gets half of the contacts.
+  const variant = step.subject_b?.trim() ? (e.id % 2 ? 'A' : 'B') : null;
   const email = buildEmail({
-    step, contact, token, cfg,
+    step: variant === 'B' ? { ...step, subject: step.subject_b } : step, contact, token, cfg,
     signature: getSetting(db, 'signature', ''),
     threadSubject: prior[0]?.subject ?? null,
     trackOpens: !!campaign.track_opens,
@@ -78,8 +80,8 @@ export async function sendStep(db, cfg, enrollment) {
     includeUnsubscribe: getSetting(db, 'unsubscribe_line', '1') === '1',
   });
 
-  const msgId = db.prepare(`INSERT INTO messages (token, enrollment_id, campaign_id, step_id, contact_id, to_email, subject)
-    VALUES (?,?,?,?,?,?,?)`).run(token, e.id, e.campaign_id, step.id, contact.id, contact.email, email.subject).lastInsertRowid;
+  const msgId = db.prepare(`INSERT INTO messages (token, enrollment_id, campaign_id, step_id, contact_id, to_email, subject, variant)
+    VALUES (?,?,?,?,?,?,?,?)`).run(token, e.id, e.campaign_id, step.id, contact.id, contact.email, email.subject, variant).lastInsertRowid;
 
   try {
     const threaded = email.isThreaded && prior.length;

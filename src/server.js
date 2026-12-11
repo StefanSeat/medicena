@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { config as cfg } from './config.js';
 import { openDb, nowIso, getSetting, setSetting, tx } from './db.js';
-import { funnel, stepStats, daily } from './stats.js';
+import { funnel, stepStats, daily, variantStats } from './stats.js';
 import { enrollContacts, getSteps, recordEngagement, unsubscribe, sendStep } from './engine.js';
 import { buildEmail, contactVars, missingVars, newToken, verifyUrl, renderVars } from './templates.js';
 import { sendEmail, verifySmtp } from './mailer.js';
@@ -158,7 +158,7 @@ export function createApp(db, cfg) {
       ${funnelTiles(f)}
 
       <h2>Steps</h2>
-      <p class="muted small">Placeholders: <span class="kbd">{{first_name}}</span> <span class="kbd">{{company}}</span> <span class="kbd">{{title}}</span>, any CSV column, and fallbacks like <span class="kbd">{{first_name|there}}</span>.
+      <p class="muted small">Placeholders: <span class="kbd">{{first_name}}</span> <span class="kbd">{{company}}</span> <span class="kbd">{{company_za}}</span> <span class="kbd">{{title}}</span>, any CSV column, and fallbacks like <span class="kbd">{{first_name|there}}</span>.
       Links: paste a URL or write <span class="kbd">[book a call](https://...)</span>. Leave a follow-up's subject empty to send it as a reply in the same thread.</p>
       ${steps.map((s, i) => {
         const st = full[i];
@@ -168,7 +168,9 @@ export function createApp(db, cfg) {
             <input type="number" name="delay_days" value="${st.delay_days}" min="0" step="0.5" style="width:80px">
             <span class="grow"></span>
             <span class="small muted">${fmtNum(s.sent)} sent · ${fmtPct(s.sent ? s.opened / s.sent : null)} open · ${fmtPct(s.sent ? s.clicked / s.sent : null)} click · <b>${fmtNum(s.replied)} replies</b></span></div>
-          <label>Subject${i > 0 ? ' (empty = reply in thread)' : ''}</label><input type="text" name="subject" value="${h(st.subject)}" style="width:100%">
+          <label>Subject${st.subject_b ? ' A' : ''}${i > 0 ? ' (empty = reply in thread)' : ''}</label><input type="text" name="subject" value="${h(st.subject)}" style="width:100%">
+          <label>Subject B, for an A/B test (optional: half of the contacts get this one)</label><input type="text" name="subject_b" value="${h(st.subject_b)}" style="width:100%">
+          ${abTable(s.id)}
           <label>Body</label><textarea name="body">${h(st.body)}</textarea>
           <div class="row" style="margin-top:8px"><button>Save step</button>
             ${sample ? `<a class="btn secondary" href="/steps/${s.id}/preview?contact=${sample.id}">Preview</a>` : ''}
@@ -210,6 +212,17 @@ export function createApp(db, cfg) {
     page(req, res, c.name, body, '/campaigns');
   });
 
+  function abTable(stepId) {
+    const rows = variantStats(db, stepId);
+    if (!rows.length) return '';
+    const best = rows.length === 2 && rows.every((r) => r.sent >= 50)
+      ? rows.reduce((a, b) => (b.replied / b.sent > a.replied / a.sent ? b : a)).variant : null;
+    return `<table class="small" style="margin-top:8px"><tr><th>Version</th><th class="num">Sent</th><th class="num">Open rate</th><th class="num">Reply rate</th></tr>
+      ${rows.map((r) => `<tr><td>${r.variant}${best === r.variant ? ' <span class="badge good">leading</span>' : ''}</td><td class="num">${r.sent}</td>
+        <td class="num">${fmtPct(r.opened / r.sent)}</td><td class="num"><b>${fmtPct(r.replied / r.sent)}</b></td></tr>`).join('')}</table>
+      ${best ? '' : '<p class="small muted">Wait for at least 50 sends per version before picking a winner.</p>'}`;
+  }
+
   app.post('/campaigns/:id', (req, res) => {
     db.prepare('UPDATE campaigns SET name = ?, track_opens = ?, track_clicks = ? WHERE id = ?')
       .run(String(req.body.name || 'Untitled').trim(), req.body.track_opens ? 1 : 0, req.body.track_clicks ? 1 : 0, req.params.id);
@@ -233,8 +246,8 @@ export function createApp(db, cfg) {
   app.post('/steps/:id', (req, res) => {
     const s = db.prepare('SELECT * FROM steps WHERE id = ?').get(req.params.id);
     if (!s) return res.status(404).send('Not found');
-    db.prepare('UPDATE steps SET delay_days = ?, subject = ?, body = ? WHERE id = ?')
-      .run(Math.max(0, Number(req.body.delay_days) || 0), String(req.body.subject || ''), String(req.body.body || ''), s.id);
+    db.prepare('UPDATE steps SET delay_days = ?, subject = ?, subject_b = ?, body = ? WHERE id = ?')
+      .run(Math.max(0, Number(req.body.delay_days) || 0), String(req.body.subject || ''), String(req.body.subject_b || ''), String(req.body.body || ''), s.id);
     back(res, `/campaigns/${s.campaign_id}`, 'Step saved.');
   });
 
@@ -273,18 +286,22 @@ export function createApp(db, cfg) {
     const s = db.prepare('SELECT * FROM steps WHERE id = ?').get(req.params.id);
     if (!s) return res.status(404).send('Not found');
     // Save the form first so the test uses what's on screen.
-    db.prepare('UPDATE steps SET delay_days = ?, subject = ?, body = ? WHERE id = ?')
-      .run(Math.max(0, Number(req.body.delay_days) || 0), String(req.body.subject || ''), String(req.body.body || ''), s.id);
+    db.prepare('UPDATE steps SET delay_days = ?, subject = ?, subject_b = ?, body = ? WHERE id = ?')
+      .run(Math.max(0, Number(req.body.delay_days) || 0), String(req.body.subject || ''), String(req.body.subject_b || ''), String(req.body.body || ''), s.id);
     const step = db.prepare('SELECT * FROM steps WHERE id = ?').get(s.id);
     const contact = db.prepare(`SELECT ct.* FROM enrollments e JOIN contacts ct ON ct.id = e.contact_id WHERE e.campaign_id = ? LIMIT 1`).get(s.campaign_id)
       ?? { email: cfg.fromEmail, first_name: 'Test', last_name: 'Person', company: 'Test Clinic', custom: '{}' };
-    const token = newToken();
-    const email = buildEmail({ step, contact, token, cfg, signature: getSetting(db, 'signature', ''), threadSubject: '(earlier subject)' });
-    db.prepare(`INSERT INTO messages (token, campaign_id, step_id, to_email, subject, is_test, sent_at) VALUES (?,?,?,?,?,1,?)`)
-      .run(token, s.campaign_id, s.id, cfg.fromEmail, email.subject, nowIso());
+    const versions = step.subject_b.trim() ? [['A', step], ['B', { ...step, subject: step.subject_b }]] : [['', step]];
     try {
-      const r = await sendEmail(cfg, { to: cfg.fromEmail, subject: `[TEST] ${email.subject}`, text: email.text, html: email.html, token });
-      back(res, `/campaigns/${s.campaign_id}`, r.dryRun ? 'Dry run: test email built but not sent. Turn off DRY_RUN to really send.' : `Test sent to ${cfg.fromEmail}.`);
+      let r;
+      for (const [v, st] of versions) {
+        const token = newToken();
+        const email = buildEmail({ step: st, contact, token, cfg, signature: getSetting(db, 'signature', ''), threadSubject: '(earlier subject)' });
+        db.prepare(`INSERT INTO messages (token, campaign_id, step_id, to_email, subject, is_test, sent_at) VALUES (?,?,?,?,?,1,?)`)
+          .run(token, s.campaign_id, s.id, cfg.fromEmail, email.subject, nowIso());
+        r = await sendEmail(cfg, { to: cfg.fromEmail, subject: `[TEST${v ? ' ' + v : ''}] ${email.subject}`, text: email.text, html: email.html, token });
+      }
+      back(res, `/campaigns/${s.campaign_id}`, r.dryRun ? 'Dry run: test email built but not sent. Turn off DRY_RUN to really send.' : `Test sent to ${cfg.fromEmail}${versions.length > 1 ? ' (both versions)' : ''}.`);
     } catch (e) {
       back(res, `/campaigns/${s.campaign_id}`, `Test failed: ${e.message}`);
     }
@@ -429,15 +446,16 @@ export function createApp(db, cfg) {
     const body = `<h1>Outreach SOP</h1>
       <p class="muted">Pravila, naslovi i tekstovi za cold email. Opcije 1 do 4 su prvi email, 5 i 6 su nastavak iste sekvence.</p>
       <div class="card"><div class="row"><div class="grow"><b>Napravi sekvencu iz SOP-a</b>
-        <div class="small muted">Prvi email (izaberi opciju) sa naslovom 1, follow-up posle 3 dana (opcija 5) i poslednji email posle još 4 dana (opcija 6). Sekvenca je draft dok je ne pokreneš.</div></div>
+        <div class="small muted">Prvi email (izaberi opciju) sa A/B naslovima, follow-up posle 3 dana (opcija 5) i poslednji email posle još 4 dana (opcija 6). Sekvenca je draft dok je ne pokreneš.</div></div>
         <form method="post" action="/sop/sequence" class="row"><select name="option">${SOP.options.slice(0, 4).map(([t], i) => `<option value="${i}">Opcija ${i + 1}: ${h(t)}</option>`).join('')}</select><button>Napravi</button></form></div></div>
       <h2>Email template</h2>
       <div class="card"><div class="row"><span class="grow small muted">Kostur svakog emaila, najviše 90 reči.</span>${copyBtn('s')}</div>
         <pre class="snippet" id="cs">${h(SOP.skeleton)}</pre>
         <ol>${SOP.rules.map((r) => `<li>${h(r)}</li>`).join('')}</ol></div>
-      <h2>Naslovi</h2>
-      <div class="card"><table><tr><th>#</th><th>Naslov</th><th>Uz koji tekst</th><th>Zašto radi</th></tr>
-        ${SOP.subjects.map(([t, w, why], i) => `<tr><td>${i + 1}</td><td><b>${h(t)}</b></td><td class="small">${h(w)}</td><td class="small muted">${h(why)}</td></tr>`).join('')}</table>
+      <h2>Naslovi: A/B test</h2>
+      <div class="card"><p class="small muted" style="margin-top:0">${h(SOP.subjectsIntro)}</p>
+        <table><tr><th>Verzija</th><th>Naslov</th><th>Ugao</th></tr>
+        ${SOP.subjects.map(([v, t, why]) => `<tr><td><b>${v}</b></td><td><b>${h(t)}</b></td><td class="small muted">${h(why)}</td></tr>`).join('')}</table>
         <p class="small muted">Izbegavaj uzvičnike, velika slova, reči "besplatno", "akcija", "ponuda", procente i emoji.</p></div>
       <h2>6 opcija za tekst</h2>
       ${SOP.options.map(([t, when, text], i) => `<div class="card"><div class="row"><b class="grow">Opcija ${i + 1}: ${h(t)}</b><span class="badge ${i < 4 ? 'info' : 'muted'}">${h(when)}</span>${copyBtn(i)}</div>
@@ -451,7 +469,8 @@ export function createApp(db, cfg) {
     const id = tx(db, () => {
       const cid = db.prepare('INSERT INTO campaigns (name, created_at) VALUES (?, ?)').run(`SOP: ${title}`, nowIso()).lastInsertRowid;
       const ins = db.prepare('INSERT INTO steps (campaign_id, position, delay_days, subject, body) VALUES (?,?,?,?,?)');
-      ins.run(cid, 1, 0, i === 1 ? SOP.subjects[1][0] : SOP.subjects[0][0], SOP.options[i][2]);
+      db.prepare('INSERT INTO steps (campaign_id, position, delay_days, subject, subject_b, body) VALUES (?,?,?,?,?,?)')
+        .run(cid, 1, 0, SOP.subjects[0][1], SOP.subjects[1][1], SOP.options[i][2]);
       ins.run(cid, 2, 3, '', SOP.options[4][2]);
       ins.run(cid, 3, 4, '', SOP.options[5][2]);
       return cid;

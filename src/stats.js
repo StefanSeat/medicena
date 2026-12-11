@@ -69,3 +69,12 @@ export function daily(db, cfg, days = 14) {
   }
   return out;
 }
+
+/** Per-version numbers for a step with an A/B subject. */
+export function variantStats(db, stepId) {
+  return db.prepare(`SELECT variant, COUNT(*) sent,
+      SUM(first_opened_at IS NOT NULL) opened,
+      SUM(replied_at IS NOT NULL) replied
+    FROM messages WHERE step_id = ? AND variant IS NOT NULL AND sent_at IS NOT NULL AND is_test = 0
+    GROUP BY variant ORDER BY variant`).all(stepId);
+}
