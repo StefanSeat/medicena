@@ -46,48 +46,4 @@ Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji
 
 Srdačan pozdrav,`,
   bodyBNote: 'Ide uz naslov B. Treba 3 kolone u CSV-u: oblast (u obliku posle "iz oblasti", npr. stomatologije), grad_u (npr. Beogradu, Novom Sadu) i profil_link (direktan link ka profilu klinike). Kontakte bez profil_link ne ubacuj u ovu sekvencu: Preview pokazuje koja polja fale. {{ime_ili_tim}} ubacuje ime iz kolone first_name, a kada je prazna, piše "tim klinike" i naziv klinike.',
-  options: [
-    ['Pacijenti već porede cene', 'Prvi email', `Dobar dan {{first_name}},
-
-pacijenti danas pre zakazivanja porede cene. Na Mediceni to rade za više od 31.000 cena u 452 ustanove širom Srbije.
-
-Želim da i Vaša ustanova bude prikazana sa tačnim cenama, kako bi Vas našli pacijenti koji traže Vaše usluge.
-
-Da li ste Vi zaduženi za cenovnik ili da se obratim nekom drugom?`],
-    ['Tačnost cena', 'Prvi email', `Dobar dan {{first_name}},
-
-na Mediceni pacijenti upoređuju cene analiza i pregleda, a cene proveravamo svakodnevno.
-
-Pre nego što pacijent vidi Vaše cene, želim da proverim da su tačne. Da li {{company}} ima ažuran cenovnik koji možemo da prikažemo?
-
-Dovoljno je da odgovorite sa "da" i poslaću Vam detalje.`],
-    ['Poređenje u gradu', 'Prvi email', `Dobar dan {{first_name}},
-
-Medicena pokriva 98 gradova u Srbiji i pacijenti kod nas biraju ustanovu po ceni i usluzi.
-
-Kada pacijent u {{city|Vašem gradu}} traži uslugu koju Vi nudite, važno je da Vas vidi u poređenju, sa tačnom cenom.
-
-Da li želite da proverimo kako se Vaša ustanova trenutno prikazuje?`],
-    ['Najkraća', 'Prvi email ili A/B test', `Dobar dan {{first_name}},
-
-Medicena je sajt na kom pacijenti u Srbiji porede cene medicinskih usluga.
-
-Da li želite da {{company}} bude prikazana sa tačnim cenama?
-
-Ako niste Vi prava osoba, kome da se obratim?`],
-    ['Follow-up', 'Posle 3 dana, bez naslova', `Dobar dan {{first_name}},
-
-samo da se moja poruka ne izgubi u inboxu.
-
-Ako je lakše, pošaljite mi cenovnik u bilo kom obliku (PDF, slika ili link), a ja ću ga pripremiti za prikaz. Vama ostaje samo da potvrdite.
-
-Da li to ima smisla za Vas?`],
-    ['Poslednji email', 'Posle još 4 dana, bez naslova', `Dobar dan {{first_name}},
-
-neću Vam više slati poruke o ovome.
-
-Ako Vam ikad bude značilo da Vaše cene budu vidljive pacijentima na Mediceni, samo odgovorite na ovaj email.
-
-Ako je neko drugi zadužen za cenovnik, biću Vam zahvalan na kontaktu.`],
-  ],
 };

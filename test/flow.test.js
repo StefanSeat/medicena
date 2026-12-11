@@ -165,7 +165,7 @@ test('version B uses its own body and fills CSV columns', async () => {
   const { SOP } = await import('../src/sop.js');
   const { buildEmail } = await import('../src/templates.js');
   const { variantB } = await import('../src/engine.js');
-  const step = { subject: SOP.subjects[0][1], subject_b: SOP.subjects[1][1], body: SOP.options[0][2], body_b: SOP.bodyB };
+  const step = { subject: SOP.subjects[0][1], subject_b: SOP.subjects[1][1], body: SOP.bodyA, body_b: SOP.bodyB };
   const contact = { first_name: 'Ana', company: 'Medigroup', custom: JSON.stringify({ oblast: 'stomatologije', grad_u: 'Beogradu', profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const b = buildEmail({ step: variantB(step), contact, token: 't', cfg, trackClicks: false });
   assert.equal(b.subject, 'Više zakazanih pregleda za Medigroup preko platforme Medicena.rs');
