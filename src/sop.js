@@ -2,7 +2,7 @@
 export const SOP = {
   rules: [
     'Obraćanje je formalno: Vi i Vaš, velikim slovom.',
-    'Pozdrav je uvek "Dobar dan {{first_name}},". Tako nema greške u rodu. Za pravilan vokativ (Petre, Ivane) dodaj kolonu ime_vokativ u CSV i piši {{ime_vokativ|}}.',
+    'Pozdrav je uvek "Dobar dan {{first_name}},". Tako nema greške u rodu. Za pravilan vokativ (Petre, Ivane) dodaj kolonu ime_vokativ u CSV i piši {{ime_vokativ|}}. Verzija B počinje sa "Poštovani/a {{ime_ili_tim}}," (ime, ili "tim klinike" + naziv kada imena nema).',
     '{{company}} i {{city}} se ne menjaju po padežima. U tekstu ih piši u nominativu ("Da li {{company}} ima ažuran cenovnik?"). Posle "za" piši {{company_za}}: ako naziv počinje rečju koja se menja (Poliklinika → Polikliniku), dodaj kolonu company_za u CSV sa tim oblikom. Ako je kolona prazna, koristi se običan naziv.',
     'Uvek stavi rezervu ako polje može biti prazno: {{first_name|}}, {{city|Vašem gradu}}.',
     'Bez slika i priloga. Najviše jedan link, i to tek u drugom ili trećem emailu.',
@@ -22,20 +22,18 @@ Poslednja rečenica: jedno pitanje na koje se odgovara sa da ili ne.`,
     ['A', 'Profil za {{company_za}} na Medicena.rs – objedinjeno mesto medicinskih usluga', 'Vidljivost: ustanova dobija profil na mestu gde pacijenti traže usluge'],
     ['B', 'Više zakazanih pregleda za {{company_za}} preko platforme Medicena.rs', 'Korist: više pregleda za ustanovu'],
   ],
-  bodyB: `Dobar dan {{first_name}},
+  bodyB: `Poštovani/a {{ime_ili_tim}},
 
-svakog dana pacijenti na platformi Medicena.rs aktivno pretražuju usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}.
+svakog dana pacijenti na platformi Medicena.rs upoređuju cene i usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}, odakle direktno odlaze na sajt klinike koju izaberu.
 
-Profil ustanove {{company}} se već nalazi na našem sajtu ({{profil_link}}), ali trenutno radi sa samo delićem svog potencijala.
+Profil ustanove {{company}} se već nalazi u našoj pretrazi ({{profil_link}}), međutim način na koji su Vaše usluge trenutno prikazane ne koristi pun potencijal ove platforme.
 
-Razlog je jednostavan: profil još uvek nije direktno povezan sa Vašim timom za zakazivanje, niti je istaknut na pozicijama koje pacijenti prve vide.
-
-Kada povežemo profil i postavimo Vaš baner na vrh pretrage za Vašu specijalnost u {{grad_u|Vašem gradu}}, pacijenti koji su već spremni da zakažu pregled dolaze direktno do Vas.
+Želeli bismo da zajedno optimizujemo prikaz Vaše klinike i ostvarimo saradnju koja će Vam doneti još više poseta od strane pacijenata spremnih za pregled.
 
 Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji?
 
 Srdačan pozdrav,`,
-  bodyBNote: 'Ide uz naslov B. Treba 3 kolone u CSV-u: oblast (u obliku posle "iz oblasti", npr. stomatologije), grad_u (npr. Beogradu, Novom Sadu) i profil_link (direktan link ka profilu klinike). Kontakte bez profil_link ne ubacuj u ovu sekvencu: Preview pokazuje koja polja fale.',
+  bodyBNote: 'Ide uz naslov B. Treba 3 kolone u CSV-u: oblast (u obliku posle "iz oblasti", npr. stomatologije), grad_u (npr. Beogradu, Novom Sadu) i profil_link (direktan link ka profilu klinike). Kontakte bez profil_link ne ubacuj u ovu sekvencu: Preview pokazuje koja polja fale. {{ime_ili_tim}} ubacuje ime iz kolone first_name, a kada je prazna, piše "tim klinike" i naziv klinike.',
   options: [
     ['Pacijenti već porede cene', 'Prvi email', `Dobar dan {{first_name}},
 

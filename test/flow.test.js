@@ -169,7 +169,10 @@ test('version B uses its own body and fills CSV columns', async () => {
   const contact = { first_name: 'Ana', company: 'Medigroup', custom: JSON.stringify({ oblast: 'stomatologije', grad_u: 'Beogradu', profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const b = buildEmail({ step: variantB(step), contact, token: 't', cfg, trackClicks: false });
   assert.equal(b.subject, 'Više zakazanih pregleda za Medigroup preko platforme Medicena.rs');
-  assert.match(b.text, /iz oblasti stomatologije u Beogradu\./);
-  assert.match(b.text, /Profil ustanove Medigroup se već nalazi na našem sajtu \(https:\/\/medicena\.rs\/ustanova\/medigroup\)/);
+  assert.match(b.text, /^Poštovani\/a Ana,/);
+  assert.match(b.text, /iz oblasti stomatologije u Beogradu, odakle/);
+  assert.match(b.text, /Profil ustanove Medigroup se već nalazi u našoj pretrazi \(https:\/\/medicena\.rs\/ustanova\/medigroup\)/);
+  const noName = buildEmail({ step: variantB(step), contact: { ...contact, first_name: '' }, token: 't', cfg, trackClicks: false });
+  assert.match(noName.text, /^Poštovani\/a tim klinike Medigroup,/);
   assert.match(b.html, /href="https:\/\/medicena\.rs\/ustanova\/medigroup"/);
 });

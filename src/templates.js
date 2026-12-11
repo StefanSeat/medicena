@@ -24,6 +24,8 @@ export function contactVars(contact, extra = {}) {
   vars.full_name = [contact.first_name, contact.last_name].filter(Boolean).join(' ');
   // Clinic name as it reads after "za" (Poliklinika -> Polikliniku). Falls back to the plain name.
   if (!String(vars.company_za ?? '').trim()) vars.company_za = vars.company;
+  // Greeting target: the person's name, or "tim klinike <name>" when there is no first name.
+  vars.ime_ili_tim = String(contact.first_name || '').trim() || (contact.company ? `tim klinike ${contact.company}` : '');
   return { ...vars, ...extra };
 }
 
