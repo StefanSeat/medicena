@@ -16,16 +16,6 @@ what happens to every email, like Apollo's sequences but yours.
 
 No build step, no external database: Node 22.13+ with its built-in SQLite.
 
-## Try it with demo data
-
-```bash
-npm install
-npm run demo
-DB_PATH=./data/demo.db SCHEDULER_ENABLED=false npm start
-```
-
-Open http://localhost:3000.
-
 ## Use it for real
 
 1. `cp .env.example .env` and fill it in. For Google Workspace, create an App Password
@@ -75,6 +65,5 @@ src/inbox.js      IMAP polling, reply / auto-reply / bounce parsing
 src/stats.js      funnel and per-step numbers
 src/templates.js  placeholders, HTML/text bodies, link signing, bot filter
 src/views.js      layout, tiles, chart
-scripts/demo.js   fake data for a demo database
 test/             end-to-end test (npm test)
 ```
