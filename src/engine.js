@@ -47,6 +47,11 @@ export function nextDue(db, now = new Date()) {
     ORDER BY e.next_send_at, e.id LIMIT 1`).get(now.toISOString()) ?? null;
 }
 
+/** Version B of a step: its own subject and body where set, else version A's. */
+export function variantB(step) {
+  return { ...step, subject: step.subject_b?.trim() ? step.subject_b : step.subject, body: step.body_b?.trim() ? step.body_b : step.body };
+}
+
 /** Send the current step of one enrollment and advance it. */
 export async function sendStep(db, cfg, enrollment) {
   const e = enrollment;
@@ -70,9 +75,9 @@ export async function sendStep(db, cfg, enrollment) {
     WHERE enrollment_id = ? AND sent_at IS NOT NULL AND message_id IS NOT NULL ORDER BY sent_at`).all(e.id);
   const token = newToken();
   // A/B subject test: alternate by enrollment so each version gets half of the contacts.
-  const variant = step.subject_b?.trim() ? (e.id % 2 ? 'A' : 'B') : null;
+  const variant = step.subject_b?.trim() || step.body_b?.trim() ? (e.id % 2 ? 'A' : 'B') : null;
   const email = buildEmail({
-    step: variant === 'B' ? { ...step, subject: step.subject_b } : step, contact, token, cfg,
+    step: variant === 'B' ? variantB(step) : step, contact, token, cfg,
     signature: getSetting(db, 'signature', ''),
     threadSubject: prior[0]?.subject ?? null,
     trackOpens: !!campaign.track_opens,

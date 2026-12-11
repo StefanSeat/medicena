@@ -103,6 +103,7 @@ export function openDb(file) {
 function migrate(db) {
   const has = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
   if (!has('steps', 'subject_b')) db.exec(`ALTER TABLE steps ADD COLUMN subject_b TEXT NOT NULL DEFAULT ''`); // A/B test subject
+  if (!has('steps', 'body_b')) db.exec(`ALTER TABLE steps ADD COLUMN body_b TEXT NOT NULL DEFAULT ''`); // A/B test body
   if (!has('messages', 'variant')) db.exec(`ALTER TABLE messages ADD COLUMN variant TEXT`); // 'A' | 'B' when the step has an A/B subject
 }
 

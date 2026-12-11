@@ -74,8 +74,8 @@ export function formatBody(body, { trackClick, pixelUrl, unsubscribeUrl } = {}) 
 
   html = html.replace(/\r?\n/g, '<br>\n');
   if (unsubscribeUrl) {
-    html += `<br>\n<br>\n<span style="font-size:11px;color:#8a8a8a">Not the right person, or not interested? <a href="${escapeHtml(unsubscribeUrl)}" style="color:#8a8a8a">Let me know</a> and I won't follow up.</span>`;
-    text += `\n\n--\nNot interested? Reply "no thanks" or open ${unsubscribeUrl}`;
+    html += `<br>\n<br>\n<span style="font-size:11px;color:#8a8a8a">Ako niste prava osoba ili Vas ovo ne zanima, <a href="${escapeHtml(unsubscribeUrl)}" style="color:#8a8a8a">javite mi</a> i neću Vam više pisati.</span>`;
+    text += `\n\n--\nNe zanima Vas? Odgovorite "ne, hvala" ili otvorite ${unsubscribeUrl}`;
   }
   if (pixelUrl) {
     html += `<img src="${escapeHtml(pixelUrl)}" width="1" height="1" alt="" style="width:1px;height:1px;border:0">`;
