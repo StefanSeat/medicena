@@ -449,10 +449,10 @@ export function createApp(db, cfg) {
   app.get('/sop', (req, res) => {
     const copyBtn = (i) => `<button type="button" class="secondary small copy" data-copy="c${i}">Kopiraj</button>`;
     const body = `<h1>Outreach SOP</h1>
-      <p class="muted">Pravila, naslovi i tekstovi za cold email. Opcije 1 do 4 su prvi email, 5 i 6 su nastavak iste sekvence.</p>
+      <p class="muted">Pravila, A/B test prvog mejla i rezervni tekstovi. Opcije 1 do 4 su alternative za prvi email, 5 i 6 su nastavak sekvence.</p>
       <div class="card"><div class="row"><div class="grow"><b>Napravi sekvencu iz SOP-a</b>
-        <div class="small muted">Prvi email: verzija A (naslov A + izabrana opcija) i verzija B (naslov B + tekst za B), follow-up posle 3 dana (opcija 5) i poslednji email posle još 4 dana (opcija 6). Sekvenca je draft dok je ne pokreneš.</div></div>
-        <form method="post" action="/sop/sequence" class="row"><select name="option">${SOP.options.slice(0, 4).map(([t], i) => `<option value="${i}">Opcija ${i + 1}: ${h(t)}</option>`).join('')}</select><button>Napravi</button></form></div></div>
+        <div class="small muted">Prvi email kao A/B test (verzija A i verzija B ispod), follow-up posle 3 dana (opcija 5) i poslednji email posle još 4 dana (opcija 6). Sekvenca je draft dok je ne pokreneš.</div></div>
+        <form method="post" action="/sop/sequence" class="row"><button>Napravi</button></form></div></div>
       <h2>Email template</h2>
       <div class="card"><div class="row"><span class="grow small muted">Kostur svakog emaila, najviše 90 reči.</span>${copyBtn('s')}</div>
         <pre class="snippet" id="cs">${h(SOP.skeleton)}</pre>
@@ -461,6 +461,9 @@ export function createApp(db, cfg) {
       <div class="card"><p class="small muted" style="margin-top:0">${h(SOP.subjectsIntro)}</p>
         <table><tr><th>Verzija</th><th>Naslov</th><th>Ugao</th></tr>
         ${SOP.subjects.map(([v, t, why]) => `<tr><td><b>${v}</b></td><td><b>${h(t)}</b></td><td class="small muted">${h(why)}</td></tr>`).join('')}</table></div>
+      <div class="card"><div class="row"><b class="grow">Tekst za verziju A</b><span class="badge info">Prvi email, verzija A</span>${copyBtn('a')}</div>
+        <p class="small muted">${h(SOP.bodyANote)}</p>
+        <pre class="snippet" id="ca">${h(SOP.bodyA)}</pre></div>
       <div class="card"><div class="row"><b class="grow">Tekst za verziju B</b><span class="badge info">Prvi email, verzija B</span>${copyBtn('b')}</div>
         <p class="small muted">${h(SOP.bodyBNote)}</p>
         <pre class="snippet" id="cb">${h(SOP.bodyB)}</pre>
@@ -472,13 +475,11 @@ export function createApp(db, cfg) {
   });
 
   app.post('/sop/sequence', (req, res) => {
-    const i = Math.min(3, Math.max(0, Number(req.body.option) || 0));
-    const [title] = SOP.options[i];
     const id = tx(db, () => {
-      const cid = db.prepare('INSERT INTO campaigns (name, created_at) VALUES (?, ?)').run(`SOP: ${title}`, nowIso()).lastInsertRowid;
+      const cid = db.prepare('INSERT INTO campaigns (name, created_at) VALUES (?, ?)').run('SOP: A/B test', nowIso()).lastInsertRowid;
       const ins = db.prepare('INSERT INTO steps (campaign_id, position, delay_days, subject, body) VALUES (?,?,?,?,?)');
       db.prepare('INSERT INTO steps (campaign_id, position, delay_days, subject, subject_b, body, body_b) VALUES (?,?,?,?,?,?,?)')
-        .run(cid, 1, 0, SOP.subjects[0][1], SOP.subjects[1][1], SOP.options[i][2], SOP.bodyB);
+        .run(cid, 1, 0, SOP.subjects[0][1], SOP.subjects[1][1], SOP.bodyA, SOP.bodyB);
       ins.run(cid, 2, 3, '', SOP.options[4][2]);
       ins.run(cid, 3, 4, '', SOP.options[5][2]);
       return cid;
