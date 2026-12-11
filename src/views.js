@@ -132,7 +132,7 @@ button.secondary,.btn.secondary{background:var(--surface);color:var(--text);bord
 label{display:block;font-size:12.5px;color:var(--text2);margin:10px 0 4px;font-weight:500}
 .muted{color:var(--text2)}.small{font-size:12.5px}
 .flash{padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);margin-bottom:16px}
-.snippet{white-space:pre-wrap;color:var(--text);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}
+.snippet{white-space:pre-wrap;font-family:inherit;color:var(--text);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}
 .preview{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;color:#222}
 .chart{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.04)}
 .chart figcaption{font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}.chart svg{width:100%;height:auto;display:block}
@@ -151,13 +151,14 @@ document.querySelectorAll('.chart').forEach(fig=>{const tip=fig.querySelector('.
 fig.querySelectorAll('[data-tip]').forEach(g=>{g.addEventListener('mousemove',e=>{tip.hidden=false;tip.textContent=g.dataset.tip;
 const r=fig.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-4)+'px';tip.style.top=(e.clientY-r.top-30)+'px'});
 g.addEventListener('mouseleave',()=>tip.hidden=true)})});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Kopirano'}catch{b.textContent='Označi i kopiraj ručno'}setTimeout(()=>b.textContent='Kopiraj',2000)}));
 const f=document.querySelector('#csvfile');if(f)f.addEventListener('change',async()=>{document.querySelector('#csvtext').value=await f.files[0].text()});
 `;
 
 export const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M12 3h8v9h9v8h-9v9h-8v-9H3v-8h9z" stroke="#0f8b7d" stroke-width="2.2" stroke-linejoin="round"/><path d="M14.5 9.5h3v5h5v3h-5v5h-3v-5h-5v-3h5z" stroke="#3fbf8f" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 
 export function layout({ title, body, active = '', flash = '', dryRun = false }) {
-  const nav = [['/', 'Dashboard'], ['/campaigns', 'Sequences'], ['/contacts', 'Contacts'], ['/replies', 'Replies'], ['/settings', 'Settings']];
+  const nav = [['/', 'Dashboard'], ['/campaigns', 'Sequences'], ['/contacts', 'Contacts'], ['/replies', 'Replies'], ['/sop', 'SOP'], ['/settings', 'Settings']];
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${h(title)} · Medicena outreach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
