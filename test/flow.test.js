@@ -175,7 +175,7 @@ test('version B uses its own body and fills CSV columns', async () => {
   assert.match(b.text, /^Poštovana Ana,/);
   assert.match(b.text, /upoređuju cene medicinskih usluga u Srbiji i biraju kome će se javiti\./);
   assert.match(b.text, /Medigroup je već na listi, ali trenutno izgleda isto kao i sve ostale ustanove\./);
-  assert.match(b.text, /sa partnerskim paketom imaju istaknut profil/);
+  assert.match(b.text, /Ustanove sa kojima sarađujemo imaju istaknut profil/);
   assert.doesNotMatch(b.text, /https?:\/\/medicena/);
   const noName = buildEmail({ step: variantB(step), contact: { ...contact, first_name: '' }, token: 't', cfg, trackClicks: false });
   assert.match(noName.text, /^Poštovani,\n\nSvakog dana/);
@@ -190,6 +190,7 @@ test('SOP sequence uses version A and B texts', async () => {
   const a = buildEmail({ step: { subject: SOP.subjects[0][1], body: SOP.bodyA }, contact, token: 't', cfg, trackClicks: false });
   assert.equal(a.subject, 'Profil za Medigroup na Medicena.rs');
   assert.match(a.text, /^Poštovani,\n\nVaša ustanova već ima profil na Medicena\.rs, gde pacijenti/);
-  assert.match(a.text, /istaknut prikaz za Medigroup izgledao kroz naš partnerski paket/);
+  assert.match(a.text, /istaknut prikaz za Medigroup izgledao kroz saradnju sa nama/);
+  assert.match(a.text, /upoređuju cene medicinskih usluga u Srbiji\./);
   assert.match(a.text, /\n\nSvaka 14\. pretraga/);
 });
