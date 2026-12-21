@@ -7,11 +7,9 @@ export const SOP = {
   ],
   bodyA: `{{pozdrav}},
 
-Medicena.rs je platforma na kojoj pacijenti na jednom mestu upoređuju cene medicinskih usluga u privatnim laboratorijama i ustanovama širom Srbije.
+Vaša ustanova već ima profil na Medicena.rs, platformi na kojoj pacijenti na jednom mestu upoređuju cene medicinskih usluga u privatnim laboratorijama i ustanovama širom Srbije. Pacijenti koji pronađu Vaš profil odlaze direktno na Vaš sajt.
 
-Vaša ustanova već ima profil na platformi, a pacijenti koji ga pronađu odlaze direktno na Vaš sajt.
-
-To je danas važnije nego ikad: svaka 14. pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
+Svaka 14. pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
 
 Kada sve ustanove izgledaju isto, pacijent bira onu koja se izdvoji.
 
