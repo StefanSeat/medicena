@@ -15,7 +15,7 @@ To je danas važnije nego ikad: svaka 14. pretraga na Google-u tiče se zdravlja
 
 Kada sve ustanove izgledaju isto, pacijent bira onu koja se izdvoji.
 
-Pripremio sam kratak pregled kako bi istaknut prikaz izgledao za Vašu ustanovu. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
+Pripremio sam kratak pregled kako bi istaknut prikaz izgledao za Vašu ustanovu kroz partnerski paket. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
 
 Srdačan pozdrav,`,
   bodyANote: 'Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. "Svaka 14. pretraga" je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače samo "Poštovani".',
@@ -25,7 +25,7 @@ Svakog dana pacijenti na Medicena.rs upoređuju cene medicinskih usluga u Srbiji
 
 Vaša ustanova je već među ponuđenima, ali trenutno izgleda isto kao i sve ostale na listi.
 
-Ustanove sa kojima sarađujemo dobijaju istaknut prikaz, pa ih pacijent primeti pre ostalih.
+Ustanove koje imaju partnerski paket dobijaju istaknut prikaz, pa ih pacijent primeti pre ostalih.
 
 Rado bih Vam pokazao kako taj prikaz izgleda i šta bi značio za Vašu ustanovu. Da li imate 15 minuta, u terminu koji Vama odgovara?
 
