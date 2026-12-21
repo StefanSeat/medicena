@@ -7,7 +7,7 @@ export const SOP = {
   ],
   bodyA: `{{pozdrav}},
 
-pacijenti danas često pretražuju više različitih sajtova kako bi uporedili cene i pronašli odgovarajući pregled, zbog čega smo kreirali Medicena.rs – objedinjeno mesto medicinskih usluga.
+Pacijenti danas često pretražuju više različitih sajtova kako bi uporedili cene i pronašli odgovarajući pregled, zbog čega smo kreirali Medicena.rs – objedinjeno mesto medicinskih usluga.
 
 Vaš profil je već kreiran i dostupan korisnicima, odakle ih direktno usmeravamo ka Vašem sajtu.
 
@@ -19,7 +19,7 @@ Srdačan pozdrav,`,
   bodyANote: 'Ide uz naslov A. Bez linka u mejlu: linkovi ka spoljnim sajtovima smanjuju isporuku u inbox. {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače "Poštovani tim ustanove" i naziv.',
   bodyB: `{{pozdrav}},
 
-svakog dana pacijenti na platformi Medicena.rs upoređuju cene i usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}, odakle direktno odlaze na sajt klinike koju izaberu.
+Svakog dana pacijenti na platformi Medicena.rs upoređuju cene i usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}, odakle direktno odlaze na sajt klinike koju izaberu.
 
 Profil ustanove {{company}} se već nalazi u našoj pretrazi, međutim način na koji su Vaše usluge trenutno prikazane ne koristi pun potencijal ove platforme.
 

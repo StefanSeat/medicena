@@ -188,6 +188,6 @@ test('SOP sequence uses version A and B texts', async () => {
   const contact = { first_name: '', company: 'Medigroup', custom: JSON.stringify({ profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const a = buildEmail({ step: { subject: SOP.subjects[0][1], body: SOP.bodyA }, contact, token: 't', cfg, trackClicks: false });
   assert.equal(a.subject, 'Profil za Medigroup na Medicena.rs – objedinjeno mesto medicinskih usluga');
-  assert.match(a.text, /^Poštovani tim ustanove Medigroup,\n\npacijenti danas/);
+  assert.match(a.text, /^Poštovani tim ustanove Medigroup,\n\nPacijenti danas/);
   assert.match(a.text, /dostupan korisnicima, odakle/);
 });
