@@ -356,7 +356,7 @@ export function createApp(db, cfg) {
     page(req, res, 'Contacts', `<h1>Contacts <span class="muted">(${fmtNum(total)})</span></h1>
       <details class="card"${total ? '' : ' open'}><summary><b>Import CSV</b> <span class="muted small">(export from Apollo, LinkedIn Sales Navigator, a spreadsheet...)</span></summary>
         <form method="post" action="/contacts/import">
-          <p class="small muted">Needs an <span class="kbd">email</span> column. Recognised: first_name, last_name, company, title, phone, linkedin. Every other column is kept and usable as a placeholder, e.g. <span class="kbd">{{city}}</span>. Existing emails are updated, not duplicated.</p>
+          <p class="small muted">Needs an <span class="kbd">email</span> column. Recognised: first_name, last_name, company, title, phone, linkedin, tags. Every other column is kept and usable as a placeholder, e.g. <span class="kbd">{{city}}</span>. Existing emails are updated, not duplicated.</p>
           <input type="file" id="csvfile" accept=".csv,text/csv">
           <label>Or paste CSV</label><textarea name="csv" id="csvtext" placeholder="email,first_name,last_name,company,title,city&#10;ana@clinic.si,Ana,Novak,Klinika Novak,Owner,Ljubljana"></textarea>
           <div class="row"><input type="text" name="tags" placeholder="Tag for this list, e.g. dental-ljubljana"><button>Import</button></div>
@@ -364,18 +364,20 @@ export function createApp(db, cfg) {
       <form class="row" style="margin-bottom:12px"><input type="search" name="q" value="${h(q)}" placeholder="Search name, email, company, tag" class="grow">
         <select name="status"><option value="">Any status</option>${['active', 'bounced', 'unsubscribed', 'do_not_contact'].map((s) => `<option${s === status ? ' selected' : ''}>${s}</option>`).join('')}</select><button class="secondary">Filter</button></form>
       <div class="card"><table><tr><th>Name</th><th>Company</th><th>Tags</th><th>Status</th><th>Last emailed</th><th>Last reply</th></tr>
-      ${rows.map((c) => `<tr><td><a href="/contacts/${c.id}">${h([c.first_name, c.last_name].filter(Boolean).join(' ') || c.email)}</a><div class="small muted">${h(c.email)}</div></td>
-        <td>${h(c.company)}<div class="small muted">${h(c.title)}</div></td><td class="small">${h(c.tags)}</td><td>${badge(c.status)}</td>
+      ${rows.map((c) => `<tr><td><a href="/contacts/${c.id}">${h([c.first_name, c.last_name].filter(Boolean).join(' ') || c.company || c.email)}</a><div class="small muted">${h(c.email)}</div></td>
+        <td>${h(c.company)}<div class="small muted">${h(c.title)}</div></td><td>${c.tags.split(',').map((t) => t.trim()).filter(Boolean).map((t) => `<span class="badge muted" style="margin:0 4px 4px 0;white-space:nowrap">${h(t)}</span>`).join('')}</td><td>${badge(c.status)}</td>
         <td class="small">${c.last_sent ? fmtDate(c.last_sent, tz) : '-'}</td><td class="small">${c.last_reply ? fmtDate(c.last_reply, tz) : '-'}</td></tr>`).join('')}
       </table></div>`, '/contacts');
   });
 
   app.post('/contacts/import', (req, res) => {
     const { contacts, skipped } = rowsToContacts(parseCsv(req.body.csv || ''));
-    const tags = String(req.body.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
+    const formTags = String(req.body.tags || '').split(',').map((t) => t.trim()).filter(Boolean);
     let added = 0, updated = 0;
     tx(db, () => {
       for (const c of contacts) {
+        // Tags from the form plus any "tags" column in the CSV.
+        const tags = [...new Set([...formTags, ...String(c.tags || '').split(/[,;]/).map((t) => t.trim()).filter(Boolean)])];
         const ex = db.prepare('SELECT * FROM contacts WHERE email = ?').get(c.email);
         if (ex) {
           const mergedTags = [...new Set([...ex.tags.split(',').map((t) => t.trim()).filter(Boolean), ...tags])].join(',');

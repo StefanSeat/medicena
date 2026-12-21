@@ -41,6 +41,9 @@ test('templates and csv', () => {
   const { contacts, skipped } = rowsToContacts(parseCsv('Email;First Name;Company;City\nana@x.si;Ana;"Klinika ""A"", d.o.o.";Ljubljana\nbad;Bob;;'));
   assert.equal(skipped, 1);
   assert.deepEqual([contacts[0].email, contacts[0].first_name, contacts[0].company, contacts[0].custom.city], ['ana@x.si', 'Ana', 'Klinika "A", d.o.o.', 'Ljubljana']);
+  const tagged = rowsToContacts(parseCsv('email,tags,city\nx@y.rs,"tier-A,lab",Niš'));
+  assert.equal(tagged.contacts[0].tags, 'tier-A,lab');
+  assert.equal(tagged.contacts[0].custom.city, 'Niš');
   assert.equal(replySnippet('Yes, call me.\n\nOn Mon, Stefan wrote:\n> hi'), 'Yes, call me.');
   // Tuesday 10:00 Ljubljana is inside the window, Saturday is not.
   assert.equal(inSendWindow(cfg, new Date('2026-12-08T09:00:00Z')), true);

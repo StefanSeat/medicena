@@ -30,6 +30,7 @@ const ALIASES = {
   title: ['title', 'job_title', 'position', 'role'],
   phone: ['phone', 'phone_number', 'mobile', 'telephone', 'work_phone'],
   linkedin: ['linkedin', 'linkedin_url', 'person_linkedin_url'],
+  tags: ['tags', 'tag', 'labels'],
 };
 
 const norm = (h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
