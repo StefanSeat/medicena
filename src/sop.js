@@ -11,7 +11,7 @@ Vaša ustanova već ima profil na Medicena.rs, gde pacijenti na jednom mestu upo
 
 Svaka 14. pretraga na Google-u tiče se zdravlja i sve više ljudi pre zakazivanja prvo uporedi cene. Kada su sve ustanove prikazane na isti način, pacijent najčešće bira onu koja se prva izdvoji.
 
-Pripremio sam kratak primer kako bi istaknut prikaz za {{company_za}} izgledao kroz saradnju sa nama. Mogu li da Vam ga pošaljem da pogledate, ili da se čujemo na 10 minuta?
+Pripremio sam kratak primer kako bi istaknut prikaz za {{company_za}} izgledao kroz saradnju sa nama. Mogu li da Vam ga pošaljem da pogledate, ili da dogovorimo online sastanak od 15 minuta?
 
 Srdačan pozdrav,`,
   bodyANote: 'Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. "Svaka 14. pretraga" je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače samo "Poštovani".',
@@ -21,7 +21,7 @@ Svakog dana pacijenti na Medicena.rs upoređuju cene medicinskih usluga u Srbiji
 
 {{company}} je već na listi, ali trenutno izgleda isto kao i sve ostale ustanove. Ustanove sa kojima sarađujemo imaju istaknut profil i prve privuku pažnju pacijenata.
 
-Rado bih Vam pokazao kako bi istaknut prikaz izgledao za Vašu ustanovu. Da li Vam odgovara da Vam pošaljem kratak primer, ili da se čujemo na 10 minuta?
+Rado bih Vam pokazao kako bi istaknut prikaz izgledao za Vašu ustanovu. Da li Vam odgovara da Vam pošaljem kratak primer, ili da dogovorimo online sastanak od 15 minuta?
 
 Srdačan pozdrav,`,
   bodyBNote: 'Ide uz naslov B. Bez linka i bez podataka sa sajta. Ne treba popunjavati nijednu dodatnu kolonu. {{pozdrav}} radi isto kao u verziji A.',
