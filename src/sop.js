@@ -7,16 +7,18 @@ export const SOP = {
   ],
   bodyA: `{{pozdrav}},
 
-Vaša ustanova već ima profil na Medicena.rs, a pacijenti koji ga pronađu odlaze direktno na Vaš sajt.
+Medicena.rs je platforma na kojoj pacijenti na jednom mestu upoređuju cene medicinskih usluga u privatnim laboratorijama i ustanovama širom Srbije.
 
-To je danas važnije nego ikad: svaka četrnaesta pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
+Vaša ustanova već ima profil na platformi, a pacijenti koji ga pronađu odlaze direktno na Vaš sajt.
+
+To je danas važnije nego ikad: svaka 14. pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
 
 Kada sve ustanove izgledaju isto, pacijent bira onu koja se izdvoji.
 
 Pripremio sam kratak pregled kako bi istaknut prikaz izgledao za Vašu ustanovu. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
 
 Srdačan pozdrav,`,
-  bodyANote: 'Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. "Svaka četrnaesta pretraga" je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače samo "Poštovani".',
+  bodyANote: 'Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. "Svaka 14. pretraga" je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače samo "Poštovani".',
   bodyB: `{{pozdrav}},
 
 Svakog dana pacijenti na Medicena.rs upoređuju cene medicinskih usluga u Srbiji i biraju kome će se javiti.
