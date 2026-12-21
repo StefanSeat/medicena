@@ -18,7 +18,7 @@ export function verifyUrl(secret, token, url, sig) {
 // Male first names that end in -a (Serbian), so they are not read as female.
 const MALE_A = new Set(['nikola', 'luka', 'sasa', 'saša', 'sava', 'ilija', 'kosta', 'andrija', 'nemanja', 'mitja', 'toma', 'jovica', 'mica', 'mića', 'pera', 'djura', 'đura', 'bora', 'joca', 'aca', 'vanja']);
 
-/** "Poštovani Marko" / "Poštovana Ana" for a named person, "Poštovani tim ustanove X" otherwise. */
+/** "Poštovani Marko" / "Poštovana Ana" for a named person, plain "Poštovani" otherwise. */
 export function greeting(contact) {
   const first = String(contact.first_name || '').trim();
   if (first) {
@@ -26,7 +26,7 @@ export function greeting(contact) {
     const female = n.endsWith('a') && !MALE_A.has(n);
     return `${female ? 'Poštovana' : 'Poštovani'} ${first}`;
   }
-  return contact.company ? `Poštovani tim ustanove ${contact.company}` : 'Poštovani';
+  return 'Poštovani';
 }
 
 /** Variables available to {{...}} placeholders for one contact. */
@@ -40,7 +40,7 @@ export function contactVars(contact, extra = {}) {
   if (!String(vars.company_za ?? '').trim()) vars.company_za = vars.company;
   // Greeting target: the person's name, or "tim klinike <name>" when there is no first name.
   vars.ime_ili_tim = String(contact.first_name || '').trim() || (contact.company ? `tim klinike ${contact.company}` : '');
-  // Full greeting: "Poštovani Marko" / "Poštovana Ana" for a person, "Poštovani tim ustanove X" for a team.
+  // Full greeting: "Poštovani Marko" / "Poštovana Ana" for a person, plain "Poštovani" otherwise.
   vars.pozdrav = greeting(contact);
   return { ...vars, ...extra };
 }

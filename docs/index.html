@@ -123,31 +123,31 @@ label{display:block;font-size:12.5px;color:var(--text2);margin:10px 0 4px;font-w
       <h2>Naslovi: A/B test</h2>
       <div class="card"><p class="small muted" style="margin-top:0">Testiramo 2 verzije prvog mejla u istoj sekvenci (A: naslov A + tekst za verziju A, B: naslov B + tekst za verziju B): alat sam deli kontakte pola-pola i pokazuje open i reply rate za svaku verziju. Pobednika biraj po reply rate-u, tek kad svaka verzija ima bar 50 poslatih mejlova.</p>
         <table><tr><th>Verzija</th><th>Naslov</th><th>Ugao</th></tr>
-        <tr><td><b>A</b></td><td><b>Profil za {{company_za}} na Medicena.rs – objedinjeno mesto medicinskih usluga</b></td><td class="small muted">Vidljivost: ustanova dobija profil na mestu gde pacijenti traže usluge</td></tr><tr><td><b>B</b></td><td><b>Više zakazanih pregleda za {{company_za}} preko platforme Medicena.rs</b></td><td class="small muted">Korist: više pregleda za ustanovu</td></tr></table></div>
+        <tr><td><b>A</b></td><td><b>Profil za {{company_za}} na Medicena.rs</b></td><td class="small muted">Vidljivost: ustanova dobija profil na mestu gde pacijenti traže usluge</td></tr><tr><td><b>B</b></td><td><b>Više pacijenata za {{company_za}} preko Medicena.rs</b></td><td class="small muted">Korist: više pregleda za ustanovu</td></tr></table></div>
       <div class="card"><div class="row"><b class="grow">Tekst za verziju A</b><span class="badge info">Prvi email, verzija A</span><button type="button" class="secondary small copy" data-copy="ca">Kopiraj</button></div>
-        <p class="small muted">Ide uz naslov A. Bez linka u mejlu: linkovi ka spoljnim sajtovima smanjuju isporuku u inbox. {{pozdrav}} piše &quot;Poštovani Ime&quot; (ili &quot;Poštovana&quot; za žensko ime) kada postoji first_name, a inače &quot;Poštovani tim ustanove&quot; i naziv.</p>
+        <p class="small muted">Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. &quot;Svaka četrnaesta pretraga&quot; je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše &quot;Poštovani Ime&quot; (ili &quot;Poštovana&quot; za žensko ime) kada postoji first_name, a inače samo &quot;Poštovani&quot;.</p>
         <pre class="snippet" id="ca">{{pozdrav}},
 
-Pacijenti danas često pretražuju više različitih sajtova kako bi uporedili cene i pronašli odgovarajući pregled, zbog čega smo kreirali Medicena.rs – objedinjeno mesto medicinskih usluga.
+Vaša ustanova već ima profil na Medicena.rs, a pacijenti koji ga pronađu odlaze direktno na Vaš sajt.
 
-Vaš profil je već kreiran i dostupan korisnicima, odakle ih direktno usmeravamo ka Vašem sajtu.
+To je danas važnije nego ikad: svaka četrnaesta pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
 
-Želeli bismo da Vam predstavimo kako možemo dodatno da unapredimo Vaš profil i ostvarimo saradnju.
+Ono što pacijent vidi na Vašem profilu u tom trenutku utiče na to da li će izabrati Vas ili nekog drugog.
 
-Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji?
+Pripremio sam kratak pregled kako Vas pacijenti trenutno vide i šta bi moglo da Vam donese više poseta. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
 
 Srdačan pozdrav,</pre></div>
       <div class="card"><div class="row"><b class="grow">Tekst za verziju B</b><span class="badge info">Prvi email, verzija B</span><button type="button" class="secondary small copy" data-copy="cb">Kopiraj</button></div>
-        <p class="small muted">Ide uz naslov B. Popuni kolone oblast (u obliku posle &quot;iz oblasti&quot;, npr. stomatologije) i grad_u (npr. Beogradu, Novom Sadu); ako su prazne, piše &quot;Vaše specijalnosti&quot; i &quot;Vašem gradu&quot;. Bez linka u mejlu. {{pozdrav}} radi isto kao u verziji A.</p>
+        <p class="small muted">Ide uz naslov B. Popuni kolone oblast (oblik posle &quot;iz oblasti&quot;, npr. stomatologije) i grad_u (npr. Beogradu, Novom Sadu); ako su prazne, piše &quot;Vaše specijalnosti&quot; i &quot;Vašem gradu&quot;. Bez linka i bez podataka sa sajta. {{pozdrav}} radi isto kao u verziji A.</p>
         <pre class="snippet" id="cb">{{pozdrav}},
 
-Svakog dana pacijenti na platformi Medicena.rs upoređuju cene i usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}, odakle direktno odlaze na sajt klinike koju izaberu.
+Svakog dana pacijenti na Medicena.rs upoređuju cene usluga iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}} i biraju gde će otići na pregled.
 
-Profil ustanove {{company}} se već nalazi u našoj pretrazi, međutim način na koji su Vaše usluge trenutno prikazane ne koristi pun potencijal ove platforme.
+Vaša ustanova je već među ponuđenima, ali ono što pacijent vidi pre nego što odluči zavisi od toga kako je Vaš profil postavljen.
 
-Želeli bismo da zajedno optimizujemo prikaz Vaše klinike i ostvarimo saradnju koja će Vam doneti još više poseta od strane pacijenata spremnih za pregled.
+Upravo tu se najčešće gubi deo pacijenata koji su već bili zainteresovani.
 
-Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji?
+Rado bih Vam pokazao šta pacijenti vide kada traže Vaše usluge i šta ih vodi ka Vama, a šta ka drugima. Da li imate 15 minuta, u terminu koji Vama odgovara?
 
 Srdačan pozdrav,</pre>
         <p class="small muted">Izbegavaj uzvičnike, velika slova, reči "besplatno", "akcija", "ponuda", procente i emoji.</p></div>

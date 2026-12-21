@@ -171,13 +171,13 @@ test('version B uses its own body and fills CSV columns', async () => {
   const step = { subject: SOP.subjects[0][1], subject_b: SOP.subjects[1][1], body: SOP.bodyA, body_b: SOP.bodyB };
   const contact = { first_name: 'Ana', company: 'Medigroup', custom: JSON.stringify({ oblast: 'stomatologije', grad_u: 'Beogradu', profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const b = buildEmail({ step: variantB(step), contact, token: 't', cfg, trackClicks: false });
-  assert.equal(b.subject, 'Više zakazanih pregleda za Medigroup preko platforme Medicena.rs');
+  assert.equal(b.subject, 'Više pacijenata za Medigroup preko Medicena.rs');
   assert.match(b.text, /^Poštovana Ana,/);
-  assert.match(b.text, /iz oblasti stomatologije u Beogradu, odakle/);
-  assert.match(b.text, /Profil ustanove Medigroup se već nalazi u našoj pretrazi, međutim/);
+  assert.match(b.text, /iz oblasti stomatologije u Beogradu i biraju/);
+  assert.match(b.text, /Vaša ustanova je već među ponuđenima/);
   assert.doesNotMatch(b.text, /https?:\/\/medicena/);
   const noName = buildEmail({ step: variantB(step), contact: { ...contact, first_name: '' }, token: 't', cfg, trackClicks: false });
-  assert.match(noName.text, /^Poštovani tim ustanove Medigroup,/);
+  assert.match(noName.text, /^Poštovani,\n\nSvakog dana/);
   const nikola = buildEmail({ step: variantB(step), contact: { ...contact, first_name: 'Nikola' }, token: 't', cfg, trackClicks: false });
   assert.match(nikola.text, /^Poštovani Nikola,/);
 });
@@ -187,7 +187,7 @@ test('SOP sequence uses version A and B texts', async () => {
   const { buildEmail } = await import('../src/templates.js');
   const contact = { first_name: '', company: 'Medigroup', custom: JSON.stringify({ profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const a = buildEmail({ step: { subject: SOP.subjects[0][1], body: SOP.bodyA }, contact, token: 't', cfg, trackClicks: false });
-  assert.equal(a.subject, 'Profil za Medigroup na Medicena.rs – objedinjeno mesto medicinskih usluga');
-  assert.match(a.text, /^Poštovani tim ustanove Medigroup,\n\nPacijenti danas/);
-  assert.match(a.text, /dostupan korisnicima, odakle/);
+  assert.equal(a.subject, 'Profil za Medigroup na Medicena.rs');
+  assert.match(a.text, /^Poštovani,\n\nVaša ustanova već ima profil/);
+  assert.match(a.text, /svaka četrnaesta pretraga/);
 });
