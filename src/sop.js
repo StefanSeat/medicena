@@ -11,9 +11,9 @@ Vaša ustanova već ima profil na Medicena.rs, a pacijenti koji ga pronađu odla
 
 To je danas važnije nego ikad: svaka četrnaesta pretraga na Google-u tiče se zdravlja, i sve više pacijenata pre pregleda prvo uporedi cene na internetu.
 
-Ono što pacijent vidi na Vašem profilu u tom trenutku utiče na to da li će izabrati Vas ili nekog drugog.
+Kada sve ustanove izgledaju isto, pacijent bira onu koja se izdvoji.
 
-Pripremio sam kratak pregled kako Vas pacijenti trenutno vide i šta bi moglo da Vam donese više poseta. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
+Pripremio sam kratak pregled kako bi istaknut prikaz izgledao za Vašu ustanovu. Da li želite da Vam ga pokažem? Dovoljno je 15 minuta, u terminu koji Vama odgovara.
 
 Srdačan pozdrav,`,
   bodyANote: 'Ide uz naslov A. Bez linka i bez podataka sa sajta: konkretne brojke čuvamo za sastanak. "Svaka četrnaesta pretraga" je Google-ov podatak (oko 7% pretraga je o zdravlju, 2019). {{pozdrav}} piše "Poštovani Ime" (ili "Poštovana" za žensko ime) kada postoji first_name, a inače samo "Poštovani".',
@@ -21,11 +21,11 @@ Srdačan pozdrav,`,
 
 Svakog dana pacijenti na Medicena.rs upoređuju cene usluga iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}} i biraju gde će otići na pregled.
 
-Vaša ustanova je već među ponuđenima, ali ono što pacijent vidi pre nego što odluči zavisi od toga kako je Vaš profil postavljen.
+Vaša ustanova je već među ponuđenima, ali trenutno izgleda isto kao i sve ostale na listi.
 
-Upravo tu se najčešće gubi deo pacijenata koji su već bili zainteresovani.
+Ustanove sa kojima sarađujemo dobijaju istaknut prikaz, pa ih pacijent primeti pre ostalih.
 
-Rado bih Vam pokazao šta pacijenti vide kada traže Vaše usluge i šta ih vodi ka Vama, a šta ka drugima. Da li imate 15 minuta, u terminu koji Vama odgovara?
+Rado bih Vam pokazao kako taj prikaz izgleda i šta bi značio za Vašu ustanovu. Da li imate 15 minuta, u terminu koji Vama odgovara?
 
 Srdačan pozdrav,`,
   bodyBNote: 'Ide uz naslov B. Popuni kolone oblast (oblik posle "iz oblasti", npr. stomatologije) i grad_u (npr. Beogradu, Novom Sadu); ako su prazne, piše "Vaše specijalnosti" i "Vašem gradu". Bez linka i bez podataka sa sajta. {{pozdrav}} radi isto kao u verziji A.',

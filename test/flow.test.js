@@ -174,7 +174,8 @@ test('version B uses its own body and fills CSV columns', async () => {
   assert.equal(b.subject, 'Više pacijenata za Medigroup preko Medicena.rs');
   assert.match(b.text, /^Poštovana Ana,/);
   assert.match(b.text, /iz oblasti stomatologije u Beogradu i biraju/);
-  assert.match(b.text, /Vaša ustanova je već među ponuđenima/);
+  assert.match(b.text, /Vaša ustanova je već među ponuđenima, ali trenutno izgleda isto kao i sve ostale na listi\./);
+  assert.match(b.text, /dobijaju istaknut prikaz/);
   assert.doesNotMatch(b.text, /https?:\/\/medicena/);
   const noName = buildEmail({ step: variantB(step), contact: { ...contact, first_name: '' }, token: 't', cfg, trackClicks: false });
   assert.match(noName.text, /^Poštovani,\n\nSvakog dana/);
