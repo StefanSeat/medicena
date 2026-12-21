@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medicena outreach</title>
+<meta name="claude:search" content="A clickable preview of a self-hosted cold email outreach tracker, similar to a sales engagement tool. It shows a dashboard of reply, open, click and bounce rates, email sequences with follow-up steps, contacts and tagged replies. White interface with soft mint gradients, teal accents, rounded cards, a daily bar chart and tables, currently empty.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f9fa;--surface:#fff;--text:#0f172a;--text2:#5b6779;--line:#e3e8ee;--accent:#0f8b7d;--accent-2:#0b80c3;--soft:#e8f6f2;--good:#12a86b;--warn:#b7791f;--bad:#e5484d;--series-1:#0f8b7d;
+  --glow:radial-gradient(900px 420px at 0% 0%,#e3f6ef 0%,transparent 60%),radial-gradient(800px 420px at 100% 10%,#e7f1fb 0%,transparent 60%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--surface:#111a2b;--text:#e8eef6;--text2:#97a3b6;--line:#223047;--accent:#2cc5ab;--accent-2:#4fb3ee;--soft:#12302c;--good:#34d399;--warn:#f0b54a;--bad:#f87171;--series-1:#2cc5ab;
+  --glow:radial-gradient(900px 420px at 0% 0%,#0f2a26 0%,transparent 60%),radial-gradient(800px 420px at 100% 10%,#0f2236 0%,transparent 60%)}}
+:root[data-theme=dark]{--bg:#0b1220;--surface:#111a2b;--text:#e8eef6;--text2:#97a3b6;--line:#223047;--accent:#2cc5ab;--accent-2:#4fb3ee;--soft:#12302c;--good:#34d399;--warn:#f0b54a;--bad:#f87171;--series-1:#2cc5ab;
+  --glow:radial-gradient(900px 420px at 0% 0%,#0f2a26 0%,transparent 60%),radial-gradient(800px 420px at 100% 10%,#0f2236 0%,transparent 60%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--glow),var(--bg);background-repeat:no-repeat;color:var(--text);overflow-x:clip}
+a{color:var(--accent);text-decoration:none;font-weight:500}a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:28px;padding:14px max(24px,calc((100vw - 1180px)/2));background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--text);letter-spacing:-.01em}
+header nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+header nav a{padding:7px 14px;border-radius:99px;color:var(--text);font-weight:500}header nav a:hover{text-decoration:none;background:var(--soft)}
+header nav a.on{background:var(--soft);color:var(--accent);font-weight:600}
+header .mode{font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:32px 24px 56px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.025em;font-weight:700;margin:0 0 18px}h2{font-size:19px;letter-spacing:-.01em;margin:34px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tiles{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}.tile.hero{grid-column:span 2;grid-row:auto}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tile.hero{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,var(--soft),var(--surface) 70%)}
+.tile-label{color:var(--text2);font-size:13px;font-weight:500}
+.tile-value{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px}.tile.hero .tile-value{font-size:60px;line-height:1.05;color:var(--accent)}
+.tile-sub{color:var(--text2);font-size:12.5px;margin-top:2px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;color:var(--text2);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface)}
+.badge.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 35%,transparent)}.badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}.badge.info{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 35%,transparent)}.badge.muted{color:var(--text2)}
+form.inline{display:inline}input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=email],input[type=number],input[type=search],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent);border-color:var(--accent)}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:9px 18px;cursor:pointer;display:inline-block;font-weight:600}
+button:hover,.btn:hover{filter:brightness(1.06);text-decoration:none}
+button.secondary,.btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:500}button.danger{background:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+label{display:block;font-size:12.5px;color:var(--text2);margin:10px 0 4px;font-weight:500}
+.muted{color:var(--text2)}.small{font-size:12.5px}
+.flash{padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);margin-bottom:16px}
+.snippet{white-space:pre-wrap;font-family:inherit;color:var(--text);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px}
+.preview{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;color:#222}
+.chart{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.chart figcaption{font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}.chart svg{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .tick{fill:var(--text2);font-size:11px}
+.chart .bar path{fill:var(--series-1)}.chart .bar .hit{fill:transparent}.chart .bar:hover path{opacity:.8}
+.chart .tip{position:absolute;pointer-events:none;background:var(--text);color:var(--surface);font-size:12px;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.tableview{margin-top:8px;font-size:12px;color:var(--text2)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.step{border-left:3px solid var(--accent)}
+.timeline li{margin-bottom:6px}.kbd{font-family:ui-monospace,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;font-size:12px}
+@media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:10px 14px}header nav{margin-left:0}main{padding:18px 14px}h1{font-size:28px}.card{overflow-x:auto}table{font-size:13px}}
+.view{display:none}.view.on{display:block}.demo{background:var(--soft);color:var(--text);padding:8px 24px;font-size:13px;text-align:center;border-bottom:1px solid var(--line)}</style></head><body>
+<header><a href="#dashboard" class="brand" style="text-decoration:none"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M12 3h8v9h9v8h-9v9h-8v-9H3v-8h9z" stroke="#0f8b7d" stroke-width="2.2" stroke-linejoin="round"/><path d="M14.5 9.5h3v5h5v3h-5v5h-3v-5h-5v-3h5z" stroke="#3fbf8f" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Medicena <span style="font-weight:500;color:var(--text2)">outreach</span></span></a><nav><a href="#dashboard" data-nav="dashboard">Dashboard</a><a href="#sequences" data-nav="sequences">Sequences</a><a href="#contacts" data-nav="contacts">Contacts</a><a href="#replies" data-nav="replies">Replies</a><a href="#sop" data-nav="sop">SOP</a><a href="#settings" data-nav="settings">Settings</a></nav></header>
+<main><section id="dashboard" class="view">
+      <div class="row"><h1 class="grow">Dashboard</h1>
+        <form class="row"><select name="days">
+          <option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option>
+        </select></form></div>
+      <p class="muted small">Sending: inside the send window (8:00 to 17:00, UTC) ·
+        0 of 40 sent today · 0 due now ·
+        Inbox checked never (IMAP not set up)</p>
+      <div class="tiles">
+    <div class="tile hero"><div class="tile-label">Reply rate</div>
+    <div class="tile-value">-</div><div class="tile-sub">0 of 0 people contacted</div></div>
+    <div class="tile"><div class="tile-label">Emails sent</div>
+    <div class="tile-value">0</div><div class="tile-sub">0 people</div></div>
+    <div class="tile"><div class="tile-label">Open rate</div>
+    <div class="tile-value">-</div><div class="tile-sub">0 opened</div></div>
+    <div class="tile"><div class="tile-label">Click rate</div>
+    <div class="tile-value">-</div><div class="tile-sub">0 clicked</div></div>
+    <div class="tile"><div class="tile-label">Positive replies</div>
+    <div class="tile-value">0</div><div class="tile-sub">- of contacted</div></div>
+    <div class="tile"><div class="tile-label">Meetings booked</div>
+    <div class="tile-value">0</div></div>
+    <div class="tile"><div class="tile-label">Bounce rate</div>
+    <div class="tile-value">-</div><div class="tile-sub">0 bounced</div></div>
+  </div>
+      <figure class="chart viz-root"><figcaption>Emails sent per day, last 14 days</figcaption>
+    <svg viewBox="0 0 720 180" role="img" aria-label="Emails sent per day"><line x1="32" x2="712" y1="156" y2="156" class="grid"/><text x="26" y="160" class="tick" text-anchor="end">0</text><line x1="32" x2="712" y1="84" y2="84" class="grid"/><text x="26" y="88" class="tick" text-anchor="end">2</text><line x1="32" x2="712" y1="12" y2="12" class="grid"/><text x="26" y="16" class="tick" text-anchor="end">4</text><g class="bar" data-tip="2026-11-28: 0 sent, 0 replies"><rect x="32" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="56.285714285714285" y="174" class="tick" text-anchor="middle">11/28</text><g class="bar" data-tip="2026-11-29: 0 sent, 0 replies"><rect x="80.57142857142857" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-11-30: 0 sent, 0 replies"><rect x="129.14285714285714" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="153.42857142857142" y="174" class="tick" text-anchor="middle">11/30</text><g class="bar" data-tip="2026-12-01: 0 sent, 0 replies"><rect x="177.71428571428572" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-12-02: 0 sent, 0 replies"><rect x="226.28571428571428" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="250.57142857142856" y="174" class="tick" text-anchor="middle">12/02</text><g class="bar" data-tip="2026-12-03: 0 sent, 0 replies"><rect x="274.85714285714283" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-12-04: 0 sent, 0 replies"><rect x="323.42857142857144" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="347.7142857142857" y="174" class="tick" text-anchor="middle">12/04</text><g class="bar" data-tip="2026-12-05: 0 sent, 0 replies"><rect x="372" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-12-06: 0 sent, 0 replies"><rect x="420.57142857142856" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="444.85714285714283" y="174" class="tick" text-anchor="middle">12/06</text><g class="bar" data-tip="2026-12-07: 0 sent, 0 replies"><rect x="469.1428571428571" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-12-08: 0 sent, 0 replies"><rect x="517.7142857142857" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="542" y="174" class="tick" text-anchor="middle">12/08</text><g class="bar" data-tip="2026-12-09: 0 sent, 0 replies"><rect x="566.2857142857142" y="12" width="48.57142857142857" height="144" class="hit"/></g><g class="bar" data-tip="2026-12-10: 0 sent, 0 replies"><rect x="614.8571428571429" y="12" width="48.57142857142857" height="144" class="hit"/></g><text x="639.1428571428572" y="174" class="tick" text-anchor="middle">12/10</text><g class="bar" data-tip="2026-12-11: 0 sent, 0 replies"><rect x="663.4285714285714" y="12" width="48.57142857142857" height="144" class="hit"/></g></svg>
+    <div class="tip" hidden></div><table class="sr-only"><tr><th>Day</th><th>Sent</th><th>Replies</th></tr><tr><td>2026-11-28</td><td>0</td><td>0</td></tr><tr><td>2026-11-29</td><td>0</td><td>0</td></tr><tr><td>2026-11-30</td><td>0</td><td>0</td></tr><tr><td>2026-12-01</td><td>0</td><td>0</td></tr><tr><td>2026-12-02</td><td>0</td><td>0</td></tr><tr><td>2026-12-03</td><td>0</td><td>0</td></tr><tr><td>2026-12-04</td><td>0</td><td>0</td></tr><tr><td>2026-12-05</td><td>0</td><td>0</td></tr><tr><td>2026-12-06</td><td>0</td><td>0</td></tr><tr><td>2026-12-07</td><td>0</td><td>0</td></tr><tr><td>2026-12-08</td><td>0</td><td>0</td></tr><tr><td>2026-12-09</td><td>0</td><td>0</td></tr><tr><td>2026-12-10</td><td>0</td><td>0</td></tr><tr><td>2026-12-11</td><td>0</td><td>0</td></tr></table>
+    <details class="tableview"><summary>Show as table</summary><table><tr><th>Day</th><th>Sent</th><th>Replies</th></tr><tr><td>2026-11-28</td><td>0</td><td>0</td></tr><tr><td>2026-11-29</td><td>0</td><td>0</td></tr><tr><td>2026-11-30</td><td>0</td><td>0</td></tr><tr><td>2026-12-01</td><td>0</td><td>0</td></tr><tr><td>2026-12-02</td><td>0</td><td>0</td></tr><tr><td>2026-12-03</td><td>0</td><td>0</td></tr><tr><td>2026-12-04</td><td>0</td><td>0</td></tr><tr><td>2026-12-05</td><td>0</td><td>0</td></tr><tr><td>2026-12-06</td><td>0</td><td>0</td></tr><tr><td>2026-12-07</td><td>0</td><td>0</td></tr><tr><td>2026-12-08</td><td>0</td><td>0</td></tr><tr><td>2026-12-09</td><td>0</td><td>0</td></tr><tr><td>2026-12-10</td><td>0</td><td>0</td></tr><tr><td>2026-12-11</td><td>0</td><td>0</td></tr></table></details></figure>
+      <h2>Sequences</h2>
+      <div class="card"><p class="muted">No sequences yet. <a href="#sequences">Create one</a>.</p></div>
+      <h2>Latest replies</h2>
+      <div class="card"><p class="muted">No replies yet. They show up here once the inbox is checked.</p>
+      </div></section>
+<section id="sequences" class="view"><h1>Sequences</h1>
+      <div class="card"><form method="post" action="/campaigns" class="row">
+        <input type="text" name="name" placeholder="New sequence name, e.g. Private clinics, Ljubljana" class="grow" required>
+        <button>Create sequence</button></form></div>
+      <div class="card"><p class="muted">No sequences yet. <a href="#sequences">Create one</a>.</p></div></section>
+<section id="contacts" class="view"><h1>Contacts <span class="muted">(0)</span></h1>
+      <details class="card" open><summary><b>Import CSV</b> <span class="muted small">(export from Apollo, LinkedIn Sales Navigator, a spreadsheet...)</span></summary>
+        <form method="post" action="/contacts/import">
+          <p class="small muted">Needs an <span class="kbd">email</span> column. Recognised: first_name, last_name, company, title, phone, linkedin. Every other column is kept and usable as a placeholder, e.g. <span class="kbd">{{city}}</span>. Existing emails are updated, not duplicated.</p>
+          <input type="file" id="csvfile" accept=".csv,text/csv">
+          <label>Or paste CSV</label><textarea name="csv" id="csvtext" placeholder="email,first_name,last_name,company,title,city&#10;ana@clinic.si,Ana,Novak,Klinika Novak,Owner,Ljubljana"></textarea>
+          <div class="row"><input type="text" name="tags" placeholder="Tag for this list, e.g. dental-ljubljana"><button>Import</button></div>
+        </form></details>
+      <form class="row" style="margin-bottom:12px"><input type="search" name="q" value="" placeholder="Search name, email, company, tag" class="grow">
+        <select name="status"><option value="">Any status</option><option>active</option><option>bounced</option><option>unsubscribed</option><option>do_not_contact</option></select><button class="secondary">Filter</button></form>
+      <div class="card"><table><tr><th>Name</th><th>Company</th><th>Tags</th><th>Status</th><th>Last emailed</th><th>Last reply</th></tr>
+      
+      </table></div></section>
+<section id="replies" class="view"><div class="row"><h1 class="grow">Replies</h1>
+      <form method="post" action="/settings/poll" class="inline"><button class="secondary">Check inbox now</button></form>
+      <a href="#replies" class="small">Show out-of-office replies</a></div>
+      <p class="muted small">Tag each reply with an outcome. Interested and Meeting booked count as positive replies on the dashboard.</p>
+      <div class="card"><p class="muted">No replies yet.</p></div></section>
+<section id="sop" class="view"><h1>Outreach SOP</h1>
+      <p class="muted">A/B test prvog mejla: naslovi i tekstovi za verziju A i B.</p>
+      <div class="card"><div class="row"><div class="grow"><b>Napravi sekvencu iz SOP-a</b>
+        <div class="small muted">Prvi email kao A/B test (verzija A i verzija B ispod). Follow-up korake dodaješ u sekvenci. Sekvenca je draft dok je ne pokreneš.</div></div>
+        <form method="post" action="/sop/sequence" class="row"><button>Napravi</button></form></div></div>
+      <h2>Naslovi: A/B test</h2>
+      <div class="card"><p class="small muted" style="margin-top:0">Testiramo 2 verzije prvog mejla u istoj sekvenci (A: naslov A + tekst za verziju A, B: naslov B + tekst za verziju B): alat sam deli kontakte pola-pola i pokazuje open i reply rate za svaku verziju. Pobednika biraj po reply rate-u, tek kad svaka verzija ima bar 50 poslatih mejlova.</p>
+        <table><tr><th>Verzija</th><th>Naslov</th><th>Ugao</th></tr>
+        <tr><td><b>A</b></td><td><b>Profil za {{company_za}} na Medicena.rs – objedinjeno mesto medicinskih usluga</b></td><td class="small muted">Vidljivost: ustanova dobija profil na mestu gde pacijenti traže usluge</td></tr><tr><td><b>B</b></td><td><b>Više zakazanih pregleda za {{company_za}} preko platforme Medicena.rs</b></td><td class="small muted">Korist: više pregleda za ustanovu</td></tr></table></div>
+      <div class="card"><div class="row"><b class="grow">Tekst za verziju A</b><span class="badge info">Prvi email, verzija A</span><button type="button" class="secondary small copy" data-copy="ca">Kopiraj</button></div>
+        <p class="small muted">Ide uz naslov A. Treba kolona profil_link u CSV-u. {{ime_ili_tim}} ubacuje ime iz kolone first_name, a kada je prazna, piše &quot;tim klinike&quot; i naziv klinike.</p>
+        <pre class="snippet" id="ca">Poštovani/a {{ime_ili_tim}},
+
+pacijenti danas često pretražuju više različitih sajtova kako bi uporedili cene i pronašli odgovarajući pregled, zbog čega smo kreirali Medicena.rs – objedinjeno mesto medicinskih usluga.
+
+Vaš profil je već kreiran i dostupan korisnicima ({{profil_link}}), odakle ih direktno usmeravamo ka Vašem sajtu.
+
+Želeli bismo da Vam predstavimo kako možemo dodatno da unapredimo Vaš profil i ostvarimo saradnju.
+
+Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji?
+
+Srdačan pozdrav,</pre></div>
+      <div class="card"><div class="row"><b class="grow">Tekst za verziju B</b><span class="badge info">Prvi email, verzija B</span><button type="button" class="secondary small copy" data-copy="cb">Kopiraj</button></div>
+        <p class="small muted">Ide uz naslov B. Treba 3 kolone u CSV-u: oblast (u obliku posle &quot;iz oblasti&quot;, npr. stomatologije), grad_u (npr. Beogradu, Novom Sadu) i profil_link (direktan link ka profilu klinike). Kontakte bez profil_link ne ubacuj u ovu sekvencu: Preview pokazuje koja polja fale. {{ime_ili_tim}} ubacuje ime iz kolone first_name, a kada je prazna, piše &quot;tim klinike&quot; i naziv klinike.</p>
+        <pre class="snippet" id="cb">Poštovani/a {{ime_ili_tim}},
+
+svakog dana pacijenti na platformi Medicena.rs upoređuju cene i usluge iz oblasti {{oblast|Vaše specijalnosti}} u {{grad_u|Vašem gradu}}, odakle direktno odlaze na sajt klinike koju izaberu.
+
+Profil ustanove {{company}} se već nalazi u našoj pretrazi ({{profil_link}}), međutim način na koji su Vaše usluge trenutno prikazane ne koristi pun potencijal ove platforme.
+
+Želeli bismo da zajedno optimizujemo prikaz Vaše klinike i ostvarimo saradnju koja će Vam doneti još više poseta od strane pacijenata spremnih za pregled.
+
+Da li imate 15 minuta ove nedelje da zakažemo sastanak o potencijalnoj saradnji?
+
+Srdačan pozdrav,</pre>
+        <p class="small muted">Izbegavaj uzvičnike, velika slova, reči "besplatno", "akcija", "ponuda", procente i emoji.</p></div>
+</section>
+<section id="settings" class="view"><h1>Settings</h1>
+      <div class="card"><form method="post" action="/settings">
+        <label>Signature (added under every email; placeholders work)</label>
+        <textarea name="signature" style="min-height:100px"></textarea>
+        <label style="margin-top:10px"><input type="checkbox" name="unsubscribe_line" value="1" checked> Add a small "not interested? let me know" opt-out line to each email (recommended, and required in the EU for marketing email)</label>
+        <button style="margin-top:10px">Save</button></form></div>
+      <h2>Connection</h2>
+      <div class="card"><table>
+        <tr><td class="muted">Sending</td><td><b>Dry run</b>: emails are built and logged, never sent</td></tr>
+        <tr><td class="muted">From</td><td>you@example.com</td></tr>
+        <tr><td class="muted">Reply detection</td><td>Off: set IMAP_HOST</td></tr>
+        <tr><td class="muted">Last inbox check</td><td>never</td></tr>
+        
+        <tr><td class="muted">Tracking links point to</td><td>http://localhost:3111 <b style="color:var(--warn)">(localhost: opens and clicks from recipients cannot reach this. Deploy and set PUBLIC_URL.)</b></td></tr>
+        <tr><td class="muted">Send window</td><td>8:00 to 17:00, days Mon, Tue, Wed, Thu, Fri, UTC</td></tr>
+        <tr><td class="muted">Daily limit</td><td>40 emails, 90 to 240s apart</td></tr>
+      </table><p class="small muted">These come from the .env file. Restart after changing it.</p>
+      <div class="row"><form method="post" action="/settings/smtp" class="inline"><button class="secondary">Test SMTP</button></form>
+      <form method="post" action="/settings/poll" class="inline"><button class="secondary">Check inbox now</button></form></div></div></section>
+</main>
+<script>{
+const navFor={'seq-1':'sequences','seq-2':'sequences','preview-1':'sequences'};
+function show(){const id=(location.hash||'#dashboard').slice(1);const el=document.getElementById(id)?id:'dashboard';
+for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===el);
+for(const a of document.querySelectorAll('header nav a'))a.classList.toggle('on',a.dataset.nav===(navFor[el]||el));window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));setTimeout(()=>window.scrollTo(0,0),50)}
+addEventListener('hashchange',show);show();
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.action&&e.target.action.includes('/sop/sequence')){}const b=document.createElement('div');b.className='flash';b.textContent='This online page is a preview: saving, importing and sending work in the app once it runs on a server.';const v=document.querySelector('.view.on');v.prepend(b);setTimeout(()=>b.remove(),3000)});
+document.querySelectorAll('.chart').forEach(fig=>{const tip=fig.querySelector('.tip');
+fig.querySelectorAll('[data-tip]').forEach(g=>{g.addEventListener('mousemove',e=>{tip.hidden=false;tip.textContent=g.dataset.tip;
+const r=fig.getBoundingClientRect();tip.style.left=Math.min(e.clientX-r.left+12,r.width-tip.offsetWidth-4)+'px';tip.style.top=(e.clientY-r.top-30)+'px'});
+g.addEventListener('mouseleave',()=>tip.hidden=true)})});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Kopirano'}catch{b.textContent='Označi i kopiraj ručno'}setTimeout(()=>b.textContent='Kopiraj',2000)}));
+}</script></body></html>
