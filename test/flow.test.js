@@ -171,11 +171,11 @@ test('version B uses its own body and fills CSV columns', async () => {
   const step = { subject: SOP.subjects[0][1], subject_b: SOP.subjects[1][1], body: SOP.bodyA, body_b: SOP.bodyB };
   const contact = { first_name: 'Ana', company: 'Medigroup', custom: JSON.stringify({ oblast: 'stomatologije', grad_u: 'Beogradu', profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const b = buildEmail({ step: variantB(step), contact, token: 't', cfg, trackClicks: false });
-  assert.equal(b.subject, 'Više pacijenata za Medigroup preko Medicena.rs');
+  assert.equal(b.subject, 'Medigroup među istaknutim ustanovama na Medicena.rs?');
   assert.match(b.text, /^Poštovana Ana,/);
   assert.match(b.text, /upoređuju cene medicinskih usluga u Srbiji i biraju kome će se javiti\./);
-  assert.match(b.text, /Vaša ustanova je već među ponuđenima, ali trenutno izgleda isto kao i sve ostale na listi\./);
-  assert.match(b.text, /koje imaju partnerski paket dobijaju istaknut prikaz/);
+  assert.match(b.text, /Medigroup je već na listi, ali trenutno izgleda isto kao i sve ostale ustanove\./);
+  assert.match(b.text, /sa partnerskim paketom imaju istaknut profil/);
   assert.doesNotMatch(b.text, /https?:\/\/medicena/);
   const noName = buildEmail({ step: variantB(step), contact: { ...contact, first_name: '' }, token: 't', cfg, trackClicks: false });
   assert.match(noName.text, /^Poštovani,\n\nSvakog dana/);
@@ -189,6 +189,7 @@ test('SOP sequence uses version A and B texts', async () => {
   const contact = { first_name: '', company: 'Medigroup', custom: JSON.stringify({ profil_link: 'https://medicena.rs/ustanova/medigroup' }) };
   const a = buildEmail({ step: { subject: SOP.subjects[0][1], body: SOP.bodyA }, contact, token: 't', cfg, trackClicks: false });
   assert.equal(a.subject, 'Profil za Medigroup na Medicena.rs');
-  assert.match(a.text, /^Poštovani,\n\nVaša ustanova već ima profil na Medicena\.rs, platformi na kojoj/);
+  assert.match(a.text, /^Poštovani,\n\nVaša ustanova već ima profil na Medicena\.rs, gde pacijenti/);
+  assert.match(a.text, /istaknut prikaz za Medigroup izgledao kroz naš partnerski paket/);
   assert.match(a.text, /\n\nSvaka 14\. pretraga/);
 });
