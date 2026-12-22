@@ -24,6 +24,11 @@ export function funnel(db, { campaignId = null, since = null, variant = null } =
       SUM(e.outcome = 'meeting') meetings
     FROM enrollments e WHERE e.id IN (SELECT DISTINCT m.enrollment_id FROM messages m WHERE ${w})`).get(...args);
 
+  const d = db.prepare(`SELECT
+      SUM(d.status = 'won') won, SUM(CASE WHEN d.status = 'won' THEN d.mrr_rsd ELSE 0 END) mrr,
+      SUM(d.status = 'pilot') pilots, SUM(CASE WHEN d.status = 'pilot' THEN d.mrr_rsd ELSE 0 END) pipeline
+    FROM deals d WHERE d.contact_id IN (SELECT DISTINCT m.contact_id FROM messages m WHERE ${w})`).get(...args);
+
   const sent = m.sent || 0;
   const delivered = sent - (m.bounced || 0);
   return {
@@ -31,6 +36,7 @@ export function funnel(db, { campaignId = null, since = null, variant = null } =
     opened: m.opened || 0, clicked: m.clicked || 0, bounced: m.bounced || 0,
     contacted: m.contacted || 0, replied: m.replied || 0,
     positive: o.positive || 0, meetings: o.meetings || 0,
+    won: d.won || 0, mrr: d.mrr || 0, pilots: d.pilots || 0, pipeline: d.pipeline || 0,
     openRate: pct(m.opened || 0, delivered),
     clickRate: pct(m.clicked || 0, delivered),
     bounceRate: pct(m.bounced || 0, sent),

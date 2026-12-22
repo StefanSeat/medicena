@@ -24,4 +24,9 @@ test('A/B funnel splits by version and hides untracked metrics', () => {
   assert.match(html, /Wait for at least 50/);
   assert.doesNotMatch(funnelTiles(a, { tracking: false }), /Open rate|Click rate/);
   assert.match(funnelTiles(a), /Open rate/);
+  // revenue: contact 1 (A) pays 2000/mo, contact 3 (B) on pilot
+  db.prepare("INSERT INTO deals (contact_id, package, mrr_rsd, status) VALUES (1,'Starter',2000,'won'), (3,'Starter',2000,'pilot')").run();
+  const a2 = funnel(db, { campaignId: cid, variant: 'A' }), b2 = funnel(db, { campaignId: cid, variant: 'B' });
+  assert.equal(a2.mrr, 2000); assert.equal(a2.won, 1); assert.equal(b2.mrr, 0); assert.equal(b2.pilots, 1);
+  assert.match(funnelTiles(a2, { tracking: false }), /Revenue \(MRR\)[\s\S]*2,000 RSD/);
 });

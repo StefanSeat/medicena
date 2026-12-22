@@ -79,6 +79,15 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_contact ON events(contact_id);
 CREATE INDEX IF NOT EXISTS idx_events_created ON events(created_at);
 
+CREATE TABLE IF NOT EXISTS deals (
+  id INTEGER PRIMARY KEY,
+  contact_id INTEGER NOT NULL UNIQUE REFERENCES contacts(id) ON DELETE CASCADE,
+  package TEXT,
+  mrr_rsd INTEGER NOT NULL DEFAULT 0,       -- agreed monthly fee in RSD
+  status TEXT NOT NULL DEFAULT 'pilot',     -- pilot (free trial, not paying yet) | won (paying) | lost
+  started_at TEXT, note TEXT
+);
+
 CREATE TABLE IF NOT EXISTS replies (
   id INTEGER PRIMARY KEY,
   message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,

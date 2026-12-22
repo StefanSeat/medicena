@@ -2,6 +2,7 @@ import { escapeHtml as h } from './templates.js';
 
 export const fmtPct = (v) => (v == null ? '-' : `${(v * 100).toFixed(v < 0.1 && v > 0 ? 1 : 0)}%`);
 export const fmtNum = (n) => new Intl.NumberFormat('en-US').format(n || 0);
+export const fmtRsd = (n) => `${fmtNum(n)} RSD`;
 
 export function fmtDate(iso, tz) {
   if (!iso) return '-';
@@ -50,6 +51,7 @@ export function funnelTiles(f, { tracking = true } = {}) {
     ${tracking ? statTile('Click rate', fmtPct(f.clickRate), `${fmtNum(f.clicked)} clicked`) : ''}
     ${statTile('Positive replies', fmtNum(f.positive), `${fmtPct(f.positiveRate)} of contacted`)}
     ${statTile('Meetings booked', fmtNum(f.meetings))}
+    ${statTile('Revenue (MRR)', fmtRsd(f.mrr), `${fmtNum(f.won)} paying · ${fmtNum(f.pilots)} on pilot${f.pipeline ? ` (+${fmtRsd(f.pipeline)}/mo after pilot)` : ''} · ${fmtRsd(f.mrr * 12)}/yr`)}
     ${statTile('Bounce rate', fmtPct(f.bounceRate), `${fmtNum(f.bounced)} bounced${f.bounceRate > 0.03 ? ' · <b>above 3%, check your list</b>' : ''}`)}
   </div>`;
 }
@@ -60,13 +62,13 @@ export function abSummary(rows, { minPerVersion = 50 } = {}) {
   const ready = versions.length === 2 && versions.every((r) => r.f.contacted >= minPerVersion);
   const best = ready ? versions.reduce((a, b) => ((b.f.replyRate ?? 0) > (a.f.replyRate ?? 0) ? b : a)).label : null;
   const tie = ready && versions[0].f.replyRate === versions[1].f.replyRate;
-  return `<table><tr><th>Version</th><th>Subject</th><th class="num">Sent</th><th class="num">Replies</th><th class="num">Reply rate</th><th class="num">Positive</th><th class="num">Meetings</th><th class="num">Bounce rate</th></tr>
+  return `<table><tr><th>Version</th><th>Subject</th><th class="num">Sent</th><th class="num">Replies</th><th class="num">Reply rate</th><th class="num">Positive</th><th class="num">Meetings</th><th class="num">Clients</th><th class="num">MRR</th><th class="num">Bounce rate</th></tr>
     ${rows.map(({ label, subject, f }) => `<tr${label === 'Total' ? ' style="font-weight:600;border-top:2px solid var(--line, #ddd)"' : ''}>
       <td>${h(label)}${label === best && !tie ? ' <span class="badge good">leading</span>' : ''}</td><td class="small">${h(subject || '')}</td>
       <td class="num">${fmtNum(f.sent)}</td><td class="num">${fmtNum(f.replied)}</td><td class="num"><b>${fmtPct(f.replyRate)}</b></td>
-      <td class="num">${fmtNum(f.positive)}</td><td class="num">${fmtNum(f.meetings)}</td><td class="num">${fmtPct(f.bounceRate)}</td></tr>`).join('')}
+      <td class="num">${fmtNum(f.positive)}</td><td class="num">${fmtNum(f.meetings)}</td><td class="num">${fmtNum(f.won)}${f.pilots ? ` <span class="muted">+${fmtNum(f.pilots)} pilot</span>` : ''}</td><td class="num">${fmtRsd(f.mrr)}</td><td class="num">${fmtPct(f.bounceRate)}</td></tr>`).join('')}
   </table>
-  <p class="small muted">${ready ? 'Both versions have at least ' + minPerVersion + ' people contacted.' : 'Wait for at least ' + minPerVersion + ' people per version before picking a winner.'} Reply rate = people who replied / people contacted.</p>`;
+  <p class="small muted">${ready ? 'Both versions have at least ' + minPerVersion + ' people contacted.' : 'Wait for at least ' + minPerVersion + ' people per version before picking a winner.'} Reply rate = people who replied / people contacted. MRR = monthly fees of paying clients; pilots count once they pay.</p>`;
 }
 
 /** Single-series bar chart of emails sent per day; tooltip also shows replies. */
