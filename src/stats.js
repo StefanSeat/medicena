@@ -3,11 +3,12 @@ import { dayInTz } from './engine.js';
 const pct = (a, b) => (b > 0 ? a / b : null);
 
 /** Funnel numbers for all campaigns or one, optionally since a date. */
-export function funnel(db, { campaignId = null, since = null } = {}) {
+export function funnel(db, { campaignId = null, since = null, variant = null } = {}) {
   const where = ['m.is_test = 0', 'm.sent_at IS NOT NULL'];
   const args = [];
   if (campaignId) { where.push('m.campaign_id = ?'); args.push(campaignId); }
   if (since) { where.push('m.sent_at >= ?'); args.push(since); }
+  if (variant) { where.push('m.variant = ?'); args.push(variant); }
   const w = where.join(' AND ');
 
   const m = db.prepare(`SELECT COUNT(*) sent,
@@ -77,4 +78,9 @@ export function variantStats(db, stepId) {
       SUM(replied_at IS NOT NULL) replied
     FROM messages WHERE step_id = ? AND variant IS NOT NULL AND sent_at IS NOT NULL AND is_test = 0
     GROUP BY variant ORDER BY variant`).all(stepId);
+}
+
+/** True when any live sequence tracks opens or clicks; otherwise those numbers mean nothing and are hidden. */
+export function trackingOn(db) {
+  return !!db.prepare(`SELECT 1 FROM campaigns WHERE status != 'archived' AND (track_opens = 1 OR track_clicks = 1) LIMIT 1`).get();
 }

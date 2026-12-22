@@ -42,16 +42,31 @@ export function statTile(label, value, sub = '', { hero = false } = {}) {
     <div class="tile-value">${value}</div>${sub ? `<div class="tile-sub">${sub}</div>` : ''}</div>`;
 }
 
-export function funnelTiles(f) {
+export function funnelTiles(f, { tracking = true } = {}) {
   return `<div class="tiles">
     ${statTile('Reply rate', fmtPct(f.replyRate), `${fmtNum(f.replied)} of ${fmtNum(f.contacted)} people contacted`, { hero: true })}
     ${statTile('Emails sent', fmtNum(f.sent), `${fmtNum(f.contacted)} people`)}
-    ${statTile('Open rate', fmtPct(f.openRate), `${fmtNum(f.opened)} opened`)}
-    ${statTile('Click rate', fmtPct(f.clickRate), `${fmtNum(f.clicked)} clicked`)}
+    ${tracking ? statTile('Open rate', fmtPct(f.openRate), `${fmtNum(f.opened)} opened`) : ''}
+    ${tracking ? statTile('Click rate', fmtPct(f.clickRate), `${fmtNum(f.clicked)} clicked`) : ''}
     ${statTile('Positive replies', fmtNum(f.positive), `${fmtPct(f.positiveRate)} of contacted`)}
     ${statTile('Meetings booked', fmtNum(f.meetings))}
     ${statTile('Bounce rate', fmtPct(f.bounceRate), `${fmtNum(f.bounced)} bounced${f.bounceRate > 0.03 ? ' · <b>above 3%, check your list</b>' : ''}`)}
   </div>`;
+}
+
+/** A/B test table: one row per version plus the total. rows: [{label, subject, f}] */
+export function abSummary(rows, { minPerVersion = 50 } = {}) {
+  const versions = rows.filter((r) => r.label !== 'Total');
+  const ready = versions.length === 2 && versions.every((r) => r.f.contacted >= minPerVersion);
+  const best = ready ? versions.reduce((a, b) => ((b.f.replyRate ?? 0) > (a.f.replyRate ?? 0) ? b : a)).label : null;
+  const tie = ready && versions[0].f.replyRate === versions[1].f.replyRate;
+  return `<table><tr><th>Version</th><th>Subject</th><th class="num">Sent</th><th class="num">Replies</th><th class="num">Reply rate</th><th class="num">Positive</th><th class="num">Meetings</th><th class="num">Bounce rate</th></tr>
+    ${rows.map(({ label, subject, f }) => `<tr${label === 'Total' ? ' style="font-weight:600;border-top:2px solid var(--line, #ddd)"' : ''}>
+      <td>${h(label)}${label === best && !tie ? ' <span class="badge good">leading</span>' : ''}</td><td class="small">${h(subject || '')}</td>
+      <td class="num">${fmtNum(f.sent)}</td><td class="num">${fmtNum(f.replied)}</td><td class="num"><b>${fmtPct(f.replyRate)}</b></td>
+      <td class="num">${fmtNum(f.positive)}</td><td class="num">${fmtNum(f.meetings)}</td><td class="num">${fmtPct(f.bounceRate)}</td></tr>`).join('')}
+  </table>
+  <p class="small muted">${ready ? 'Both versions have at least ' + minPerVersion + ' people contacted.' : 'Wait for at least ' + minPerVersion + ' people per version before picking a winner.'} Reply rate = people who replied / people contacted.</p>`;
 }
 
 /** Single-series bar chart of emails sent per day; tooltip also shows replies. */

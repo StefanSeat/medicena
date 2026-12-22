@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { config as cfg } from './config.js';
 import { openDb, nowIso, getSetting, setSetting, tx } from './db.js';
-import { funnel, stepStats, daily, variantStats } from './stats.js';
+import { funnel, stepStats, daily, variantStats, trackingOn } from './stats.js';
 import { enrollContacts, getSteps, recordEngagement, unsubscribe, sendStep, variantB } from './engine.js';
 import { buildEmail, contactVars, missingVars, newToken, verifyUrl, renderVars } from './templates.js';
 import { sendEmail, verifySmtp } from './mailer.js';
@@ -10,7 +10,7 @@ import { startScheduler, schedulerStatus } from './scheduler.js';
 import { startInboxPoller, pollInbox } from './inbox.js';
 import { parseCsv, rowsToContacts } from './csv.js';
 import { SOP } from './sop.js';
-import { layout, h, fmtPct, fmtNum, fmtDate, fmtRelative, badge, funnelTiles, dailyChart, outcomeSelect, OUTCOMES } from './views.js';
+import { layout, h, fmtPct, fmtNum, fmtDate, fmtRelative, badge, funnelTiles, abSummary, dailyChart, outcomeSelect, OUTCOMES } from './views.js';
 
 export function createApp(db, cfg) {
   const app = express();
@@ -68,6 +68,14 @@ export function createApp(db, cfg) {
     const days = ['7', '30', '90', 'all'].includes(req.query.days) ? req.query.days : '30';
     const since = days === 'all' ? null : new Date(Date.now() - Number(days) * 86400000).toISOString();
     const f = funnel(db, { since });
+    const tracking = trackingOn(db);
+    const abCamp = db.prepare(`SELECT c.id, s.subject, s.subject_b FROM campaigns c JOIN steps s ON s.campaign_id = c.id AND s.position = 1
+      WHERE c.status != 'archived' AND s.subject_b IS NOT NULL AND s.subject_b != '' ORDER BY c.status = 'active' DESC, c.id DESC LIMIT 1`).get();
+    const abRows = abCamp ? [
+      { label: 'A', subject: abCamp.subject, f: funnel(db, { campaignId: abCamp.id, since, variant: 'A' }) },
+      { label: 'B', subject: abCamp.subject_b, f: funnel(db, { campaignId: abCamp.id, since, variant: 'B' }) },
+      { label: 'Total', subject: '', f: funnel(db, { campaignId: abCamp.id, since }) },
+    ] : null;
     const st = schedulerStatus(db, cfg);
     const campaigns = db.prepare(`SELECT * FROM campaigns WHERE status != 'archived' ORDER BY status = 'active' DESC, id DESC`).all();
     const recent = db.prepare(`SELECT r.*, c.first_name, c.last_name, c.company, ca.name campaign, e.outcome FROM replies r
@@ -83,7 +91,8 @@ export function createApp(db, cfg) {
       <p class="muted small">Sending: ${st.inWindow ? 'inside' : 'outside'} the send window (${cfg.windowStart}:00 to ${cfg.windowEnd}:00, ${h(tz)}) ·
         ${st.sentToday} of ${st.limit} sent today · ${st.due} due now ·
         Inbox checked ${lastPoll ? fmtRelative(lastPoll) : (cfg.imap.host ? 'not yet' : 'never (IMAP not set up)')}</p>
-      ${funnelTiles(f)}
+      ${funnelTiles(f, { tracking })}
+      ${abRows && abRows[2].f.sent ? `<h2>A/B test</h2><div class="card">${abSummary(abRows)}</div>` : ''}
       ${dailyChart(daily(db, cfg, 14))}
       <h2>Sequences</h2>
       <div class="card">${campaignTable(campaigns, since)}</div>
@@ -95,12 +104,13 @@ export function createApp(db, cfg) {
 
   function campaignTable(campaigns, since = null) {
     if (!campaigns.length) return '<p class="muted">No sequences yet. <a href="/campaigns">Create one</a>.</p>';
-    return `<table><tr><th>Sequence</th><th>Status</th><th class="num">People</th><th class="num">Sent</th><th class="num">Open</th><th class="num">Click</th><th class="num">Reply</th><th class="num">Positive</th><th class="num">Bounce</th></tr>
+    const tr = trackingOn(db);
+    return `<table><tr><th>Sequence</th><th>Status</th><th class="num">People</th><th class="num">Sent</th>${tr ? '<th class="num">Open</th><th class="num">Click</th>' : ''}<th class="num">Reply</th><th class="num">Positive</th><th class="num">Bounce</th></tr>
       ${campaigns.map((c) => {
         const f = funnel(db, { campaignId: c.id, since });
         const people = db.prepare('SELECT COUNT(*) n FROM enrollments WHERE campaign_id = ?').get(c.id).n;
         return `<tr><td><a href="/campaigns/${c.id}">${h(c.name)}</a></td><td>${badge(c.status)}</td><td class="num">${fmtNum(people)}</td>
-          <td class="num">${fmtNum(f.sent)}</td><td class="num">${fmtPct(f.openRate)}</td><td class="num">${fmtPct(f.clickRate)}</td>
+          <td class="num">${fmtNum(f.sent)}</td>${tr ? `<td class="num">${fmtPct(f.openRate)}</td><td class="num">${fmtPct(f.clickRate)}</td>` : ''}
           <td class="num"><b>${fmtPct(f.replyRate)}</b></td><td class="num">${fmtNum(f.positive)}</td><td class="num">${fmtPct(f.bounceRate)}</td></tr>`;
       }).join('')}</table>`;
   }
@@ -219,9 +229,10 @@ export function createApp(db, cfg) {
     if (!rows.length) return '';
     const best = rows.length === 2 && rows.every((r) => r.sent >= 50)
       ? rows.reduce((a, b) => (b.replied / b.sent > a.replied / a.sent ? b : a)).variant : null;
-    return `<table class="small" style="margin-top:8px"><tr><th>Version</th><th class="num">Sent</th><th class="num">Open rate</th><th class="num">Reply rate</th></tr>
+    const tr = trackingOn(db);
+    return `<table class="small" style="margin-top:8px"><tr><th>Version</th><th class="num">Sent</th>${tr ? '<th class="num">Open rate</th>' : ''}<th class="num">Reply rate</th></tr>
       ${rows.map((r) => `<tr><td>${r.variant}${best === r.variant ? ' <span class="badge good">leading</span>' : ''}</td><td class="num">${r.sent}</td>
-        <td class="num">${fmtPct(r.opened / r.sent)}</td><td class="num"><b>${fmtPct(r.replied / r.sent)}</b></td></tr>`).join('')}</table>
+        ${tr ? `<td class="num">${fmtPct(r.opened / r.sent)}</td>` : ''}<td class="num"><b>${fmtPct(r.replied / r.sent)}</b></td></tr>`).join('')}</table>
       ${best ? '' : '<p class="small muted">Wait for at least 50 sends per version before picking a winner.</p>'}`;
   }
 
